@@ -6,6 +6,7 @@
   <title>The Builders of Life - Life+ Calculator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -83,7 +84,7 @@
     .pulse-red { animation: pulseRing 1.8s infinite; }
 
     /* Ensure all numeric & text inputs have high-contrast white text in dark mode */
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], input[type="email"], input[type="password"] {
       color: #FFFFFF !important;
     }
 
@@ -117,23 +118,70 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-white selection:text-black">
 
+  <!-- SUPABASE AUTH GATE OVERLAY -->
+  <div id="auth-gate" class="no-print fixed inset-0 z-50 bg-[#0A0A0A] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface border border-borderSubtle rounded-2xl p-6 space-y-5 shadow-2xl">
+      <div class="flex flex-col items-center text-center space-y-2.5">
+        <svg class="w-12 h-12" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="tB Logo">
+          <rect width="100" height="100" rx="20" fill="#141414" stroke="#2A2A2A" stroke-width="3"/>
+          <path d="M21 38H32V23H41V38H48V45H41V71C41 74.5 43 76 46.5 76H49V83H43.5C35 83 32 78.5 32 71V45H21V38Z" fill="#F5F5F5"/>
+          <path d="M46 18H67C77.5 18 84 24 84 33.5C84 40.5 79.5 45.5 73.5 47.5C80.5 49.5 85.5 55.5 85.5 64.5C85.5 75.5 78 83 66 83H46V18ZM56.5 44H65C70.5 44 73.5 40.5 73.5 35C73.5 29.5 70.5 26.5 65 26.5H56.5V44ZM56.5 74.5H66C72 74.5 75 70.5 75 64C75 57.5 71.5 53 65 53H56.5V74.5Z" fill="#F5F5F5"/>
+        </svg>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-[0.18em] text-white uppercase">THE BUILDERS OF LIFE</h1>
+          <p class="text-xs text-textMuted mt-0.5">Life+ Calculator · Akses Khusus Anggota Terdaftar</p>
+        </div>
+      </div>
+
+      <!-- Setup Notice (Hanya tampil jika URL & Key Supabase belum diisi) -->
+      <div id="auth-setup-notice" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-[11px] text-amber-300 leading-relaxed space-y-2">
+        <p><strong>Mode Preview:</strong> URL &amp; Anon Key Supabase belum diisi di kode. Setelah diisi &amp; di-deploy ke Vercel, tombol preview ini akan hilang otomatis.</p>
+        <button type="button" onclick="enterPreviewMode()" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-base text-xs font-bold transition-all">
+          Lanjut Masuk (Mode Preview)
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="auth-form" onsubmit="handleSupabaseLogin(event)" class="space-y-3.5">
+        <div class="space-y-1">
+          <label for="auth-email" class="text-xs font-medium text-textMuted block">Email Terdaftar</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="nama@email.com" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label for="auth-password" class="text-xs font-medium text-textMuted block">Password</label>
+          <input id="auth-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+
+        <div id="auth-error" class="hidden bg-red-500/10 border border-red-500/40 rounded-xl px-3 py-2 text-xs text-red-400"></div>
+
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-textPrimary hover:bg-zinc-200 text-base text-sm font-bold transition-all active:scale-[0.99]">
+          Masuk ke Kalkulator
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-zinc-500 leading-relaxed">
+        Belum punya akses? Hubungi admin tim <span class="text-textMuted font-medium">The Builders of Life</span> untuk pendaftaran akun.
+      </p>
+    </div>
+  </div>
+
   <!-- PRINT EXECUTIVE HEADER (Visible only in PDF/Print) -->
   <div class="print-only border-b-2 border-black pb-4 mb-6 px-4 pt-2">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="100" height="100" rx="14" fill="#0A0A0A"/>
-          <path d="M24 38H34V24H42V38H48V45H42V72C42 75 44 76 47 76H49V83H44C36 83 34 79 34 72V45H24V38Z" fill="#FFFFFF"/>
-          <path d="M47 18H67C77 18 83 24 83 33C83 40 79 45 73 47C80 49 85 55 85 64C85 75 78 83 66 83H47V18ZM57 44H65C70 44 73 40 73 35C73 29 70 26 65 26H57V44ZM57 75H66C72 75 75 71 75 64C75 57 71 53 65 53H57V75Z" fill="#FFFFFF"/>
+        <svg class="w-11 h-11" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" rx="18" fill="#111111"/>
+          <path d="M21 38H32V23H41V38H48V45H41V71C41 74.5 43 76 46.5 76H49V83H43.5C35 83 32 78.5 32 71V45H21V38Z" fill="#FFFFFF"/>
+          <path d="M46 18H67C77.5 18 84 24 84 33.5C84 40.5 79.5 45.5 73.5 47.5C80.5 49.5 85.5 55.5 85.5 64.5C85.5 75.5 78 83 66 83H46V18ZM56.5 44H65C70.5 44 73.5 40.5 73.5 35C73.5 29.5 70.5 26.5 65 26.5H56.5V44ZM56.5 74.5H66C72 74.5 75 70.5 75 64C75 57.5 71.5 53 65 53H56.5V74.5Z" fill="#FFFFFF"/>
         </svg>
         <div>
-          <h1 class="text-xl font-extrabold tracking-widest uppercase text-black">THE BUILDERS OF LIFE</h1>
-          <p class="text-xs text-zinc-600">Life+ Calculator · Ringkasan Simulasi Finansial &amp; Karier</p>
+          <div class="text-lg font-extrabold tracking-[0.18em] uppercase text-black">THE BUILDERS OF LIFE</div>
+          <div class="text-xs tracking-[0.2em] uppercase text-zinc-600">Life+ Calculator · Ringkasan Simulasi</div>
         </div>
       </div>
-      <div class="text-right text-xs text-zinc-700">
-        <p class="font-semibold" id="print-participant">Peserta: Tamu / Prospek (30 thn)</p>
-        <p id="print-date"></p>
+      <div class="text-right text-xs text-zinc-700 space-y-0.5">
+        <div id="print-participant" class="font-bold text-black">Peserta: Tamu / Prospek (30 thn)</div>
+        <div id="print-date">Tanggal: -</div>
       </div>
     </div>
   </div>
@@ -165,30 +213,38 @@
         </button>
       </div>
 
-      <!-- Discreet PDF Button -->
-      <button onclick="exportPDF()" title="Simpan / Cetak PDF" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface border border-borderSubtle text-xs font-medium text-textMuted hover:text-textPrimary hover:border-zinc-600 transition-colors shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
-        </svg>
-        <span class="hidden sm:inline">PDF</span>
-      </button>
+      <!-- Discreet PDF & Logout Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="exportPDF()" title="Simpan / Cetak PDF" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface border border-borderSubtle text-xs font-medium text-textMuted hover:text-textPrimary hover:border-zinc-600 transition-colors shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+          </svg>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+        <button id="btn-logout" onclick="handleSupabaseLogout()" title="Keluar Akun" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface border border-borderSubtle text-xs font-medium text-red-400 hover:bg-red-500/10 hover:border-red-500/40 transition-colors shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span class="hidden sm:inline">Keluar</span>
+        </button>
+      </div>
     </div>
 
-    <!-- COMPACT PARTICIPANT BAR -->
-    <div class="border-t border-borderSubtle/70 bg-surface/60">
-      <div class="max-w-5xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-          <span class="text-textMuted shrink-0">Peserta:</span>
-          <input id="input-participant-name" type="text" placeholder="Tamu / Prospek" oninput="updateParticipant()" class="bg-transparent border-b border-borderSubtle focus:border-textPrimary outline-none text-textPrimary placeholder-zinc-600 px-1 py-0.5 w-full max-w-[180px] font-medium" />
+    <!-- PARTICIPANT INFO BAR -->
+    <div class="border-t border-borderSubtle bg-surface/80">
+      <div class="max-w-5xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+          <span class="text-[11px] font-medium text-textMuted shrink-0">Peserta:</span>
+          <input id="input-participant-name" type="text" placeholder="Nama Prospek (opsional)" oninput="updateParticipant()" class="w-full max-w-[220px] bg-[#1A1A1A] border border-zinc-700 focus:border-zinc-500 rounded-lg px-2.5 py-1 text-xs font-semibold text-white placeholder-zinc-500 outline-none" />
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-textMuted">Usia:</span>
-          <div class="flex items-center bg-[#1A1A1A] border border-borderSubtle rounded-lg overflow-hidden">
-            <button onclick="adjustAge(-1)" class="px-2 py-1 text-textMuted hover:text-white active:bg-zinc-800">−</button>
-            <input id="input-participant-age" type="number" min="18" max="70" value="30" oninput="onParticipantAgeChange()" class="w-11 text-center bg-transparent text-white font-semibold outline-none py-0.5" />
-            <button onclick="adjustAge(1)" class="px-2 py-1 text-textMuted hover:text-white active:bg-zinc-800">+</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] font-medium text-textMuted">Usia:</span>
+          <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg overflow-hidden">
+            <button type="button" onclick="adjustAge(-1)" class="px-2 py-1 text-xs font-bold text-textMuted hover:text-white hover:bg-zinc-800 transition-colors">−</button>
+            <input id="input-participant-age" type="number" min="18" max="70" value="30" oninput="onParticipantAgeChange()" class="w-10 text-center bg-transparent text-xs font-bold text-white outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+            <button type="button" onclick="adjustAge(1)" class="px-2 py-1 text-xs font-bold text-textMuted hover:text-white hover:bg-zinc-800 transition-colors">+</button>
           </div>
-          <span class="text-textMuted">thn</span>
+          <span class="text-[11px] text-textMuted">thn</span>
         </div>
       </div>
     </div>
@@ -1614,13 +1670,16 @@
     }
 
     function updateParticipant() {
-      state.participantName = document.getElementById('input-participant-name').value.trim();
+      const nameInput = document.getElementById('input-participant-name');
+      state.participantName = nameInput ? nameInput.value.trim() : '';
       const display = (state.participantName || 'Tamu / Prospek') + ' (' + state.participantAge + ' thn)';
-      document.getElementById('print-participant').textContent = 'Peserta: ' + display;
+      const printEl = document.getElementById('print-participant');
+      if (printEl) printEl.textContent = 'Peserta: ' + display;
     }
 
     function adjustAge(delta) {
       const inp = document.getElementById('input-participant-age');
+      if (!inp) return;
       let v = parseInt(inp.value, 10) || 30;
       v = Math.max(18, Math.min(70, v + delta));
       inp.value = v;
@@ -1629,6 +1688,7 @@
 
     function onParticipantAgeChange() {
       const inp = document.getElementById('input-participant-age');
+      if (!inp) return;
       let age = parseInt(inp.value, 10);
       if (isNaN(age)) return;
       age = Math.max(18, Math.min(70, age));
@@ -1636,27 +1696,32 @@
       updateParticipant();
 
       // Sync to Retirement
-      document.getElementById('ret-age-now').value = Math.min(70, age);
+      const retAgeEl = document.getElementById('ret-age-now');
+      if (retAgeEl) retAgeEl.value = Math.min(70, age);
       calcRetirement();
 
       // Sync to Career modes (both Young & Senior)
       const yAge = Math.max(18, Math.min(70, age));
-      document.getElementById('y-age-now').value = yAge;
+      const yAgeEl = document.getElementById('y-age-now');
       const yTargetEl = document.getElementById('y-age-target');
-      if (parseInt(yTargetEl.value, 10) <= yAge) yTargetEl.value = Math.min(80, yAge + 10);
+      if (yAgeEl) yAgeEl.value = yAge;
+      if (yTargetEl && parseInt(yTargetEl.value, 10) <= yAge) yTargetEl.value = Math.min(80, yAge + 10);
 
       const sAge = Math.max(25, Math.min(70, age));
-      document.getElementById('s-age-now').value = sAge;
+      const sAgeEl = document.getElementById('s-age-now');
       const sTargetEl = document.getElementById('s-age-target');
-      if (parseInt(sTargetEl.value, 10) <= sAge) sTargetEl.value = Math.min(80, sAge + 10);
+      if (sAgeEl) sAgeEl.value = sAge;
+      if (sTargetEl && parseInt(sTargetEl.value, 10) <= sAge) sTargetEl.value = Math.min(80, sAge + 10);
 
       if (state.appMode === 'karier') {
         if (state.careerSubMode === 'young') calcCareerYoung();
         else calcCareerSenior();
       } else {
         // Keep values synced silently
-        document.getElementById('y-age-now-val').textContent = yAge;
-        document.getElementById('s-age-now-val').textContent = sAge;
+        const yVal = document.getElementById('y-age-now-val');
+        const sVal = document.getElementById('s-age-now-val');
+        if (yVal) yVal.textContent = yAge;
+        if (sVal) sVal.textContent = sAge;
       }
     }
 
@@ -2936,7 +3001,124 @@
       window.print();
     }
 
+    // =========================================================================
+    // SUPABASE AUTHENTICATION (RESTRICTED ACCESS)
+    // =========================================================================
+    const SUPABASE_URL = 'https://raoywjxsdcqjqyjyhoku.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_UUaGN5IX15eptcjXRk1fUQ_wXm8d1Ar';
+
+    let supabaseClient = null;
+
+    function isSupabaseConfigured() {
+      return (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_URL.startsWith('https://') &&
+        !SUPABASE_URL.includes('MASUKKAN_') &&
+        !SUPABASE_ANON_KEY.includes('MASUKKAN_')
+      );
+    }
+
+    function showAuthGate(show) {
+      const gate = document.getElementById('auth-gate');
+      if (gate) gate.classList.toggle('hidden', !show);
+    }
+
+    function showLogoutBtn(show) {
+      const btn = document.getElementById('btn-logout');
+      if (!btn) return;
+      btn.classList.toggle('hidden', !show);
+      btn.classList.toggle('flex', show);
+    }
+
+    function enterPreviewMode() {
+      showAuthGate(false);
+    }
+
+    async function initAuth() {
+      if (!isSupabaseConfigured()) {
+        const notice = document.getElementById('auth-setup-notice');
+        if (notice) notice.classList.remove('hidden');
+        showAuthGate(true);
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          showAuthGate(false);
+          showLogoutBtn(true);
+        } else {
+          showAuthGate(true);
+          showLogoutBtn(false);
+        }
+
+        supabaseClient.auth.onAuthStateChange((_event, newSession) => {
+          if (newSession) {
+            showAuthGate(false);
+            showLogoutBtn(true);
+          } else {
+            showAuthGate(true);
+            showLogoutBtn(false);
+          }
+        });
+      } catch (err) {
+        const errBox = document.getElementById('auth-error');
+        if (errBox) {
+          errBox.textContent = 'Gagal menghubungkan ke server autentikasi. Periksa koneksi atau konfigurasi Supabase.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function handleSupabaseLogin(event) {
+      event.preventDefault();
+      const errBox = document.getElementById('auth-error');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      errBox.classList.add('hidden');
+
+      if (!supabaseClient) {
+        errBox.textContent = 'Supabase URL & Anon Key belum diisi di file index.html.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memverifikasi...';
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errBox.textContent = 'Email atau password salah, atau akun belum didaftarkan oleh admin.';
+          errBox.classList.remove('hidden');
+        } else {
+          document.getElementById('auth-password').value = '';
+          showAuthGate(false);
+          showLogoutBtn(true);
+        }
+      } catch (e) {
+        errBox.textContent = 'Terjadi gangguan jaringan. Silakan coba lagi.';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Masuk ke Kalkulator';
+      }
+    }
+
+    async function handleSupabaseLogout() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      showAuthGate(true);
+      showLogoutBtn(false);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      initAuth();
       updateParticipant();
       renderChildren();
       calcLiving();
