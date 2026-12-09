@@ -1274,7 +1274,7 @@
           <div class="pt-4 border-t border-borderSubtle space-y-4">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Additional Needs · Milestone Fase 20–34</span>
-              <h3 class="text-sm sm:text-base font-bold text-white mt-0.5">Simulasi Biaya Menikah, Traveling, Kendaraan &amp; Beli Rumah</h3>
+              <h3 class="text-sm sm:text-[16px] font-bold text-white mt-0.5" style="color: #FFFFFF;">Simulasi Biaya Menikah, Traveling, Support Ortu, Kendaraan &amp; Beli Rumah</h3>
               <p class="text-xs text-textMuted mt-0.5">Hitung beban bulanan nyata untuk mencapai target hidup, lalu bandingkan dengan gaji saat ini.</p>
             </div>
 
@@ -1308,8 +1308,8 @@
                 </div>
               </div>
 
-              <!-- 2 & 3. Traveling Tahunan + Cicilan Kendaraan -->
-              <div class="bg-base border border-borderSubtle rounded-xl p-4 space-y-3.5 flex flex-col justify-between">
+              <!-- 2, 3 & 4. Traveling Tahunan + Cicilan Kendaraan + Support Ortu -->
+              <div class="bg-base border border-borderSubtle rounded-xl p-4 space-y-3 flex flex-col justify-between">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between">
                     <label class="text-xs font-bold text-white">2. Biaya Traveling Tahunan</label>
@@ -1333,12 +1333,24 @@
                     <span class="text-[10px] text-textMuted ml-1.5">/bln</span>
                   </div>
                 </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-borderSubtle">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-white">4. Support Ortu (Kirim Bulanan / Jajanin Ortu)</label>
+                    <span class="text-[10px] text-emerald-400 font-semibold shrink-0">Back-up Keluarga</span>
+                  </div>
+                  <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2.5 py-1.5">
+                    <span class="text-[11px] text-zinc-400 mr-1.5">Rp</span>
+                    <input id="yn-parent-input" type="text" inputmode="numeric" value="2.000.000" oninput="onYoungNeedInput('parentSupport', this)" onblur="this.value = formatThousands(state.youngNeeds.parentSupport)" class="w-full text-right bg-transparent text-xs sm:text-sm font-bold text-white outline-none" />
+                    <span class="text-[10px] text-textMuted ml-1.5">/bln</span>
+                  </div>
+                </div>
               </div>
 
-              <!-- 4. Beli Rumah (DP & KPR) -->
+              <!-- 5. Beli Rumah (DP & KPR) -->
               <div class="md:col-span-2 bg-base border border-borderSubtle rounded-xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-white">4. Beli Rumah (Siapin DP dari Gaji &amp; Cicilan KPR)</span>
+                  <span class="text-xs font-bold text-white">5. Beli Rumah (Siapin DP dari Gaji &amp; Cicilan KPR)</span>
                   <span class="text-[11px] text-textMuted">Sisih <span id="yn-dp-save-pct-val" class="text-white font-bold">25%</span> gaji skrg utk kumpul DP</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1400,7 +1412,7 @@
               <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
                 <div class="text-[11px] text-textMuted">Total Beban Additional Needs / Bln</div>
                 <div id="yn-out-total-needs" class="text-lg font-bold text-white mt-1">Rp 0</div>
-                <div class="text-[10px] text-textMuted mt-0.5">Menikah + Traveling + Kendaraan + KPR</div>
+                <div class="text-[10px] text-textMuted mt-0.5">Menikah + Traveling + Kendaraan + Support Ortu + KPR</div>
               </div>
               <div class="bg-emerald-950/25 border border-emerald-500/40 rounded-xl p-3.5">
                 <div class="text-[11px] text-emerald-400 font-semibold">Average Gaji Ideal yang Harus Dipunya</div>
@@ -1493,12 +1505,19 @@
 
           <!-- Accordion: Bedah Rumus Komisi & OR -->
           <div class="border border-borderSubtle rounded-xl overflow-hidden">
-            <button onclick="toggleFormulaAccordion()" class="w-full px-4 py-3 bg-base flex items-center justify-between text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary">
+            <button onclick="toggleFormulaAccordion('young')" class="w-full px-4 py-3 bg-base flex items-center justify-between text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary">
               <span>Bedah Rumus Komisi &amp; OR (Transparansi Asumsi)</span>
               <span id="formula-chevron">+</span>
             </button>
             <div id="formula-body" class="hidden px-4 py-3.5 bg-surface2/50 text-xs text-textMuted space-y-2 leading-relaxed border-t border-borderSubtle">
-              <p><strong class="text-textPrimary">Personal Sales (Penjualan Pribadi):</strong> Tahun ke-1 menerima Komisi Pribadi (<span id="f-base-comm">20,00%</span> × ALP / 12 bln, dibayar 24 bln). Setelah mencapai target 300 jt ALP di Tahun ke-1, mulai Tahun ke-2 setiap penjualan pribadi juga menerima <strong class="text-white">OR Unit</strong> (55% × Base Commission = <span id="f-or-unit">11,00%</span>) dengan akumulasi tahun berjalan + tahun sebelumnya mulai Tahun ke-3 (tanpa OR Generasi).</p>
+              <div id="y-formula-personal" class="space-y-2">
+                <p><strong class="text-textPrimary">Personal Sales (Penjualan Pribadi):</strong> Tahun ke-1 menerima Komisi Pribadi (<span class="f-base-comm">20,00%</span> × ALP / 12 bln, dibayar 24 bln). Setelah mencapai target 300 jt ALP di Tahun ke-1, mulai Tahun ke-2 setiap penjualan pribadi juga menerima <strong class="text-white">OR Unit</strong> (55% × Base Commission = <span class="f-or-unit">11,00%</span>) dengan akumulasi tahun berjalan + tahun sebelumnya mulai Tahun ke-3 (tanpa OR Generasi).</p>
+              </div>
+              <div id="y-formula-agency" class="hidden space-y-2">
+                <p><strong class="text-textPrimary">1. Komisi Pribadi (Thn 1–2):</strong> <span class="f-base-comm">20,00%</span> × ALP Pribadi / 12 bulan (dibayar 24 bulan).</p>
+                <p><strong class="text-textPrimary">2. OR Unit (Thn 1+):</strong> 55% × Base Commission (<span class="f-or-unit">11,00%</span>) × (Rekrut × ALP) / 12 bulan (akumulasi tahun berjalan + tahun sebelumnya mulai Thn ke-2), dikalikan Tingkat Realisasi Tim.</p>
+                <p><strong class="text-textPrimary">3. OR Generasi 1–8 (Thn 2+):</strong> 20% × Base Commission (<span class="f-or-gen">4,00%</span>) × (Jumlah BP Gen 1–8 × Omset Unit) / 12 bulan, dikalikan Tingkat Realisasi Tim agar mencerminkan churn realistis di lapangan.</p>
+              </div>
               <p class="text-[11px] text-amber-400/90 pt-1">*Disclaimer: Simulasi ini bersifat edukatif. Hasil aktual bergantung pada konsistensi aktivitas, kualitas rekrutmen, dan persistensi polis.</p>
             </div>
           </div>
@@ -1677,6 +1696,25 @@
               <canvas id="chart-career-senior"></canvas>
             </div>
           </div>
+
+          <!-- Accordion: Bedah Rumus Komisi & OR (Fase 35-55) -->
+          <div class="border border-borderSubtle rounded-xl overflow-hidden">
+            <button onclick="toggleFormulaAccordion('senior')" class="w-full px-4 py-3 bg-base flex items-center justify-between text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary">
+              <span>Bedah Rumus Komisi &amp; OR (Transparansi Asumsi)</span>
+              <span id="s-formula-chevron">+</span>
+            </button>
+            <div id="s-formula-body" class="hidden px-4 py-3.5 bg-surface2/50 text-xs text-textMuted space-y-2 leading-relaxed border-t border-borderSubtle">
+              <div id="s-formula-personal" class="space-y-2">
+                <p><strong class="text-textPrimary">Personal Sales (Penjualan Pribadi):</strong> Tahun ke-1 menerima Komisi Pribadi (<span class="f-base-comm">20,00%</span> × ALP / 12 bln, dibayar 24 bln). Setelah mencapai target 300 jt ALP di Tahun ke-1, mulai Tahun ke-2 setiap penjualan pribadi juga menerima <strong class="text-white">OR Unit</strong> (55% × Base Commission = <span class="f-or-unit">11,00%</span>) dengan akumulasi tahun berjalan + tahun sebelumnya mulai Tahun ke-3 (tanpa OR Generasi).</p>
+              </div>
+              <div id="s-formula-agency" class="hidden space-y-2">
+                <p><strong class="text-textPrimary">1. Komisi Pribadi (Thn 1–2):</strong> <span class="f-base-comm">20,00%</span> × ALP Pribadi / 12 bulan (dibayar 24 bulan).</p>
+                <p><strong class="text-textPrimary">2. OR Unit (Thn 1+):</strong> 55% × Base Commission (<span class="f-or-unit">11,00%</span>) × (Rekrut × ALP) / 12 bulan (akumulasi tahun berjalan + tahun sebelumnya mulai Thn ke-2), dikalikan Tingkat Realisasi Tim.</p>
+                <p><strong class="text-textPrimary">3. OR Generasi 1–8 (Thn 2+):</strong> 20% × Base Commission (<span class="f-or-gen">4,00%</span>) × (Jumlah BP Gen 1–8 × Omset Unit) / 12 bulan, dikalikan Tingkat Realisasi Tim agar mencerminkan churn realistis di lapangan.</p>
+              </div>
+              <p class="text-[11px] text-amber-400/90 pt-1">*Disclaimer: Simulasi ini bersifat edukatif. Hasil aktual bergantung pada konsistensi aktivitas, kualitas rekrutmen, dan persistensi polis.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1777,6 +1815,7 @@
         wedCost: 150000000,
         travelYear: 24000000,
         vehicleMonthly: 4000000,
+        parentSupport: 2000000,
         housePrice: 1000000000
       },
 
@@ -1831,11 +1870,46 @@
 
     function formatThousands(num) {
       if (!isFinite(num) || isNaN(num)) return '0';
-      return Math.round(Math.max(0, num)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return Math.round(Math.abs(num)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
     // =========================================================================
-    // NAVIGATION & PARTICIPANT SYNC
+    // FINANCIAL MATH HELPERS
+    // =========================================================================
+    function calcPMT(targetFV, annualRatePct, years) {
+      const n = Math.max(1, Math.round(years * 12));
+      const r = (annualRatePct / 100) / 12;
+      if (r <= 0) return targetFV / n;
+      return targetFV * r / (Math.pow(1 + r, n) - 1);
+    }
+
+    function calcNPERYears(targetFV, monthlyPmt, annualRatePct) {
+      if (monthlyPmt <= 0 || targetFV <= 0) return Infinity;
+      const r = (annualRatePct / 100) / 12;
+      if (r <= 0) return (targetFV / monthlyPmt) / 12;
+      const val = (targetFV * r) / monthlyPmt + 1;
+      if (val <= 1) return Infinity;
+      const months = Math.log(val) / Math.log(1 + r);
+      return months / 12;
+    }
+
+    function calcFVSeries(monthlyPmt, annualRatePct, months) {
+      if (months <= 0 || monthlyPmt <= 0) return 0;
+      const r = (annualRatePct / 100) / 12;
+      if (r <= 0) return monthlyPmt * months;
+      return monthlyPmt * ((Math.pow(1 + r, months) - 1) / r);
+    }
+
+    function calcLoanPMT(principal, annualRatePct, years) {
+      const n = Math.max(1, Math.round(years * 12));
+      const r = (annualRatePct / 100) / 12;
+      if (r <= 0) return principal / n;
+      const factor = Math.pow(1 + r, n);
+      return principal * (r * factor) / (factor - 1);
+    }
+
+    // =========================================================================
+    // NAVIGATION & MODE SWITCHING
     // =========================================================================
     function setAppMode(mode) {
       state.appMode = mode;
@@ -1845,11 +1919,17 @@
       document.getElementById('section-karier').classList.toggle('hidden', isProt);
       document.getElementById('sticky-target-bar').classList.toggle('hidden', !isProt);
 
-      // Hide Proteksi desktop & mobile navs completely on all viewports when in Karier mode
-      const deskNav = document.getElementById('proteksi-desktop-nav');
-      deskNav.classList.toggle('md:block', isProt);
-      deskNav.classList.toggle('hidden', !isProt);
-      document.getElementById('proteksi-mobile-nav').classList.toggle('hidden', !isProt);
+      const dNav = document.getElementById('proteksi-desktop-nav');
+      const mNav = document.getElementById('proteksi-mobile-nav');
+      if (isProt) {
+        dNav.classList.remove('hidden');
+        dNav.classList.add('hidden', 'md:block');
+        mNav.classList.remove('hidden');
+      } else {
+        dNav.classList.remove('md:block');
+        dNav.classList.add('hidden');
+        mNav.classList.add('hidden');
+      }
 
       const btnP = document.getElementById('btn-mode-proteksi');
       const btnK = document.getElementById('btn-mode-karier');
@@ -1866,26 +1946,31 @@
       }
     }
 
-    function setProteksiTab(tab) {
-      state.proteksiTab = tab;
-      [1, 2, 3].forEach(t => {
-        document.getElementById('proteksi-tab-' + t).classList.toggle('hidden', t !== tab);
-        const dt = document.getElementById('dtab-' + t);
-        const mt = document.getElementById('mtab-' + t);
+    function setProteksiTab(tabNum) {
+      state.proteksiTab = tabNum;
+      [1, 2, 3].forEach(n => {
+        document.getElementById('proteksi-tab-' + n).classList.toggle('hidden', n !== tabNum);
+        const dt = document.getElementById('dtab-' + n);
+        const mt = document.getElementById('mtab-' + n);
         if (dt) {
-          dt.className = t === tab
+          dt.className = n === tabNum
             ? 'px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-textPrimary text-base'
             : 'px-5 py-2 rounded-xl text-sm font-semibold transition-all text-textMuted hover:text-textPrimary';
         }
         if (mt) {
-          mt.className = t === tab
+          mt.className = n === tabNum
             ? 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-surface2 text-textPrimary'
             : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-textMuted';
         }
       });
-      if (tab === 2) renderInstruments();
-      if (tab === 3) {
-        syncRiskFromTab2();
+
+      if (tabNum === 2) {
+        document.getElementById('tab2-target-input').value = formatThousands(state.activeTargetAmount);
+        renderInstrumentChips();
+        renderInstruments();
+        populateRiskInstrumentSelect();
+      } else if (tabNum === 3) {
+        syncRiskSimFromInstrument();
         calcRiskSim();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1893,157 +1978,146 @@
 
     function setNeedsSubTab(sub) {
       state.needsSubTab = sub;
-      const allSubs = ['living', 'retirement', 'education', 'liabilities', 'inheritance', 'multiplication', 'summary'];
-      allSubs.forEach(s => {
-        const panel = document.getElementById('needs-' + s);
-        if (panel) panel.classList.toggle('hidden', s !== sub);
-        const btn = document.getElementById('subtab-' + s);
-        if (!btn) return;
-        if (s === 'summary') {
-          btn.className = s === sub
-            ? 'flex-1 min-w-[115px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-base'
-            : 'flex-1 min-w-[115px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10';
-        } else {
-          btn.className = s === sub
-            ? 'flex-1 min-w-[100px] py-2 px-2.5 rounded-xl text-xs font-semibold transition-all bg-textPrimary text-base'
-            : 'flex-1 min-w-[100px] py-2 px-2.5 rounded-xl text-xs font-semibold transition-all text-textMuted hover:text-textPrimary';
+      const tabs = ['liabilities', 'living', 'inheritance', 'education', 'retirement', 'multiplication', 'summary'];
+      tabs.forEach(t => {
+        const panel = document.getElementById('needs-' + t);
+        const btn = document.getElementById('subtab-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== sub);
+        if (btn) {
+          if (t === 'summary') {
+            btn.className = t === sub
+              ? 'flex-1 min-w-[95px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-base'
+              : 'flex-1 min-w-[95px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10';
+          } else {
+            const minW = t === 'inheritance' ? 'min-w-[160px]' : (t === 'living' || t === 'multiplication' ? 'min-w-[125px]' : 'min-w-[100px]');
+            btn.className = t === sub
+              ? `flex-1 ${minW} py-2 px-2.5 rounded-xl text-xs font-semibold transition-all bg-textPrimary text-base`
+              : `flex-1 ${minW} py-2 px-2.5 rounded-xl text-xs font-semibold transition-all text-textMuted hover:text-textPrimary`;
+          }
         }
       });
       if (sub === 'summary') renderSummary();
     }
 
+    // =========================================================================
+    // PARTICIPANT INFO & AGE SYNC
+    // =========================================================================
     function updateParticipant() {
-      const nameInput = document.getElementById('input-participant-name');
-      state.participantName = nameInput ? nameInput.value.trim() : '';
-      const display = (state.participantName || 'Tamu / Prospek') + ' (' + state.participantAge + ' thn)';
-      const printEl = document.getElementById('print-participant');
-      if (printEl) printEl.textContent = 'Peserta: ' + display;
+      const nameEl = document.getElementById('input-participant-name');
+      const ageEl = document.getElementById('input-participant-age');
+      state.participantName = nameEl ? nameEl.value.trim() : '';
+      const age = ageEl ? Math.min(70, Math.max(18, parseInt(ageEl.value, 10) || 30)) : 30;
+      state.participantAge = age;
+
+      const printPart = document.getElementById('print-participant');
+      if (printPart) {
+        printPart.textContent = `Peserta: ${state.participantName || 'Tamu / Prospek'} (${age} thn)`;
+      }
+    }
+
+    function syncAllAgeSliders(age) {
+      const clamped = Math.min(70, Math.max(18, parseInt(age, 10) || 30));
+      state.participantAge = clamped;
+      const topAge = document.getElementById('input-participant-age');
+      if (topAge) topAge.value = clamped;
+
+      const retAge = document.getElementById('ret-age-now');
+      if (retAge) retAge.value = clamped;
+
+      const yAge = document.getElementById('y-age-now');
+      if (yAge) yAge.value = clamped;
+
+      const sAge = document.getElementById('s-age-now');
+      if (sAge) sAge.value = Math.max(25, clamped);
+
+      updateParticipant();
+      calcRetirement();
+      calcCareerYoung();
+      calcCareerSenior();
     }
 
     function adjustAge(delta) {
-      const inp = document.getElementById('input-participant-age');
-      if (!inp) return;
-      let v = parseInt(inp.value, 10) || 30;
-      v = Math.max(18, Math.min(70, v + delta));
-      inp.value = v;
-      onParticipantAgeChange();
+      const ageEl = document.getElementById('input-participant-age');
+      if (!ageEl) return;
+      const next = Math.min(70, Math.max(18, (parseInt(ageEl.value, 10) || 30) + delta));
+      syncAllAgeSliders(next);
     }
 
     function onParticipantAgeChange() {
-      const inp = document.getElementById('input-participant-age');
-      if (!inp) return;
-      let age = parseInt(inp.value, 10);
-      if (isNaN(age)) return;
-      age = Math.max(18, Math.min(70, age));
-      state.participantAge = age;
-      updateParticipant();
-
-      // Sync to Retirement
-      const retAgeEl = document.getElementById('ret-age-now');
-      if (retAgeEl) retAgeEl.value = Math.min(70, age);
-      calcRetirement();
-
-      // Sync to Career modes (both Young & Senior)
-      const yAge = Math.max(18, Math.min(70, age));
-      const yAgeEl = document.getElementById('y-age-now');
-      const yTargetEl = document.getElementById('y-age-target');
-      if (yAgeEl) yAgeEl.value = yAge;
-      if (yTargetEl && parseInt(yTargetEl.value, 10) <= yAge) yTargetEl.value = Math.min(80, yAge + 10);
-
-      const sAge = Math.max(25, Math.min(70, age));
-      const sAgeEl = document.getElementById('s-age-now');
-      const sTargetEl = document.getElementById('s-age-target');
-      if (sAgeEl) sAgeEl.value = sAge;
-      if (sTargetEl && parseInt(sTargetEl.value, 10) <= sAge) sTargetEl.value = Math.min(80, sAge + 10);
-
-      if (state.appMode === 'karier') {
-        if (state.careerSubMode === 'young') calcCareerYoung();
-        else calcCareerSenior();
-      } else {
-        // Keep values synced silently
-        const yVal = document.getElementById('y-age-now-val');
-        const sVal = document.getElementById('s-age-now-val');
-        if (yVal) yVal.textContent = yAge;
-        if (sVal) sVal.textContent = sAge;
+      const ageEl = document.getElementById('input-participant-age');
+      if (!ageEl) return;
+      const val = parseInt(ageEl.value, 10);
+      if (!isNaN(val) && val >= 18 && val <= 70) {
+        syncAllAgeSliders(val);
       }
     }
 
-    function updateStickyTarget(label, amount) {
-      state.activeTargetLabel = label;
-      state.activeTargetAmount = amount;
-      document.getElementById('sticky-target-label').textContent = 'Target Aktif: ' + label;
-      document.getElementById('sticky-target-value').textContent = formatRpCompact(amount);
-      document.getElementById('tab2-target-input').value = Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
+    function onRetAgeNowChange(val) { syncAllAgeSliders(val); }
+    function onCareerYoungAgeChange(val) { syncAllAgeSliders(val); }
+    function onCareerSeniorAgeChange(val) { syncAllAgeSliders(val); }
 
-    function selectTargetAndGo(label, amount, defaultYears) {
-      updateStickyTarget(label, amount);
-      if (defaultYears) {
-        const clamped = Math.max(1, Math.min(35, Math.round(defaultYears)));
-        document.getElementById('inst-years-slider').value = clamped;
-        document.getElementById('inst-years-val').textContent = clamped;
-      }
-      setProteksiTab(2);
-    }
-
+    // =========================================================================
+    // TAB 1A: INCOME REPLACEMENT (BIAYA HIDUP 3 & 5 TAHUN)
+    // =========================================================================
     function toggleExpenseBreakdown() {
       state.breakdownOpen = !state.breakdownOpen;
       document.getElementById('expense-simple-box').classList.toggle('hidden', state.breakdownOpen);
       document.getElementById('expense-breakdown-box').classList.toggle('hidden', !state.breakdownOpen);
-      document.getElementById('btn-toggle-breakdown').textContent = state.breakdownOpen ? 'Input Ringkas' : 'Rinci per Pos';
+      document.getElementById('btn-toggle-breakdown').textContent = state.breakdownOpen ? 'Input Cepat' : 'Rinci per Pos';
       if (state.breakdownOpen) recalcBreakdown();
     }
 
-    function syncLivingSliderScale(num) {
+    function syncLivingSliderBounds(val) {
       const slider = document.getElementById('living-monthly-slider');
-      const newMax = num > 100000000 ? Math.ceil(num / 50000000) * 50000000 : 100000000;
-      slider.max = newMax;
-      slider.value = Math.max(3000000, num);
-      document.getElementById('living-monthly-mid-label').textContent = formatRpCompact(newMax / 2);
-      document.getElementById('living-monthly-max-label').textContent = formatRpCompact(newMax);
-    }
-
-    function recalcBreakdown() {
-      const total =
-        (parseFloat(document.getElementById('pos-pokok').value) || 0) +
-        (parseFloat(document.getElementById('pos-cicilan').value) || 0) +
-        (parseFloat(document.getElementById('pos-anak').value) || 0) +
-        (parseFloat(document.getElementById('pos-lainnya').value) || 0);
-      state.livingMonthly = Math.max(0, total);
-      document.getElementById('breakdown-total-display').textContent = formatRp(state.livingMonthly);
-      syncLivingSliderScale(state.livingMonthly);
-      document.getElementById('living-monthly-input').value = formatThousands(state.livingMonthly);
-      calcLiving();
-    }
-
-    function onLivingMonthlySlider(val) {
-      state.livingMonthly = parseFloat(val) || 0;
-      document.getElementById('living-monthly-input').value = formatThousands(state.livingMonthly);
-      calcLiving();
+      const maxVal = Math.max(100000000, Math.ceil(val / 50000000) * 50000000);
+      slider.max = maxVal;
+      slider.value = Math.max(3000000, val);
+      document.getElementById('living-monthly-mid-label').textContent = formatRpCompact(maxVal / 2);
+      document.getElementById('living-monthly-max-label').textContent = formatRpCompact(maxVal);
     }
 
     function onLivingMonthlyText(val) {
       const num = parseDigits(val);
       state.livingMonthly = num;
-      syncLivingSliderScale(num);
+      syncLivingSliderBounds(num);
       calcLiving();
     }
 
-    function setLivingInflation(val, mode) {
+    function onLivingMonthlySlider(val) {
+      const num = parseInt(val, 10) || 0;
+      state.livingMonthly = num;
+      document.getElementById('living-monthly-input').value = formatThousands(num);
+      calcLiving();
+    }
+
+    function recalcBreakdown() {
+      const p1 = parseInt(document.getElementById('pos-pokok').value, 10) || 0;
+      const p2 = parseInt(document.getElementById('pos-cicilan').value, 10) || 0;
+      const p3 = parseInt(document.getElementById('pos-anak').value, 10) || 0;
+      const p4 = parseInt(document.getElementById('pos-lainnya').value, 10) || 0;
+      const total = p1 + p2 + p3 + p4;
+      state.livingMonthly = total;
+      document.getElementById('breakdown-total-display').textContent = formatRp(total);
+      document.getElementById('living-monthly-input').value = formatThousands(total);
+      syncLivingSliderBounds(total);
+      calcLiving();
+    }
+
+    function setLivingInflation(rate, mode) {
       ['bps', 'riil', 'custom'].forEach(m => {
         const b = document.getElementById('inf-btn-' + m);
         b.className = m === mode
           ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base transition-all'
           : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-base border border-borderSubtle text-textMuted hover:text-textPrimary transition-all';
       });
-      const wrap = document.getElementById('living-inf-custom-wrap');
+      const customWrap = document.getElementById('living-inf-custom-wrap');
       if (mode === 'custom') {
-        wrap.classList.remove('hidden');
-        state.livingInflation = parseFloat(document.getElementById('living-inf-slider').value) || 0;
+        customWrap.classList.remove('hidden');
+        state.livingInflation = parseFloat(document.getElementById('living-inf-slider').value) || 3.01;
       } else {
-        wrap.classList.add('hidden');
-        state.livingInflation = val;
-        document.getElementById('living-inf-slider').value = val;
+        customWrap.classList.add('hidden');
+        state.livingInflation = rate;
+        document.getElementById('living-inf-slider').value = rate;
       }
       calcLiving();
     }
@@ -2055,15 +2129,14 @@
 
     function calcLiving() {
       const m = state.livingMonthly;
-      const r = state.livingInflation / 100;
+      const inf = state.livingInflation / 100;
       document.getElementById('living-inf-display').textContent = state.livingInflation.toFixed(2).replace('.', ',') + '%';
 
-      // Sum of annual living expenses compounded year by year
       let sum3 = 0, sum5 = 0;
-      for (let y = 0; y < 5; y++) {
-        const annual = m * 12 * Math.pow(1 + r, y);
-        if (y < 3) sum3 += annual;
-        sum5 += annual;
+      for (let yr = 0; yr < 5; yr++) {
+        const yrCost = (m * 12) * Math.pow(1 + inf, yr);
+        if (yr < 3) sum3 += yrCost;
+        sum5 += yrCost;
       }
       state.living3Yr = sum3;
       state.living5Yr = sum5;
@@ -2074,37 +2147,33 @@
       document.getElementById('out-living-5yr-noinf').textContent = 'Tanpa inflasi: ' + formatRp(m * 60);
 
       if (state.activeTargetLabel === 'Biaya Hidup 5 Thn' || state.activeTargetAmount === 0) {
-        updateStickyTarget('Biaya Hidup 5 Thn', sum5);
+        setActiveTarget('Biaya Hidup 5 Thn', sum5, null);
       } else if (state.activeTargetLabel === 'Biaya Hidup 3 Thn') {
-        updateStickyTarget('Biaya Hidup 3 Thn', sum3);
+        setActiveTarget('Biaya Hidup 3 Thn', sum3, null);
       }
       if (state.needsSubTab === 'summary') renderSummary();
     }
 
     // =========================================================================
-    // TAB 1B: DANA PENSIUN
+    // TAB 1B: PENSION FUND
     // =========================================================================
-    function onRetAgeNowChange(val) {
-      document.getElementById('input-participant-age').value = val;
-      onParticipantAgeChange();
-    }
-
     function calcRetirement() {
-      const ageNow = parseInt(document.getElementById('ret-age-now').value, 10);
-      let ageTarget = parseInt(document.getElementById('ret-age-target').value, 10);
+      const ageNow = parseInt(document.getElementById('ret-age-now').value, 10) || 30;
+      let ageTarget = parseInt(document.getElementById('ret-age-target').value, 10) || 55;
       if (ageTarget <= ageNow) {
-        ageTarget = ageNow + 1;
+        ageTarget = Math.min(80, ageNow + 1);
         document.getElementById('ret-age-target').value = ageTarget;
       }
-      const duration = parseInt(document.getElementById('ret-duration').value, 10);
-      const monthly = parseFloat(document.getElementById('ret-monthly').value);
-      const inf = parseFloat(document.getElementById('ret-inf').value) / 100;
+      const duration = parseInt(document.getElementById('ret-duration').value, 10) || 20;
+      const monthly = parseInt(document.getElementById('ret-monthly').value, 10) || 15000000;
+      const inf = (parseFloat(document.getElementById('ret-inf').value) || 4) / 100;
 
       const yearsLeft = Math.max(1, ageTarget - ageNow);
       const fvMonthly = monthly * Math.pow(1 + inf, yearsLeft);
-      const totalRet = fvMonthly * 12 * duration;
-      state.retTotal = totalRet;
+      const total = fvMonthly * 12 * duration;
+
       state.retYearsLeft = yearsLeft;
+      state.retTotal = total;
 
       document.getElementById('ret-age-now-val').textContent = ageNow;
       document.getElementById('ret-age-target-val').textContent = ageTarget;
@@ -2113,19 +2182,24 @@
       document.getElementById('ret-inf-val').textContent = (inf * 100).toFixed(1).replace('.', ',') + '%';
 
       document.getElementById('out-ret-years').textContent = yearsLeft + ' Tahun';
-      document.getElementById('out-ret-fv-monthly').textContent = formatRpCompact(fvMonthly) + '/bln';
-      document.getElementById('out-ret-total').textContent = formatRpCompact(totalRet);
+      document.getElementById('out-ret-fv-monthly').textContent = formatRp(fvMonthly);
+      document.getElementById('out-ret-total').textContent = formatRp(total);
+
+      if (state.activeTargetLabel === 'Pension Fund') {
+        setActiveTarget('Pension Fund', total, null);
+      }
+      if (state.needsSubTab === 'summary') renderSummary();
     }
 
     // =========================================================================
-    // TAB 1C: DANA PENDIDIKAN ANAK (MULTI-ANAK UP TO 5)
+    // TAB 1C: EDUCATION (MULTI-ANAK UP TO 5)
     // =========================================================================
     function addChild() {
       if (state.children.length >= 5) return;
-      const nextNum = state.children.length + 1;
+      const nextIdx = state.children.length + 1;
       state.children.push({
-        id: Date.now(),
-        name: 'Anak ' + nextNum,
+        id: Date.now() + nextIdx,
+        name: 'Anak ' + nextIdx,
         ageNow: 1,
         ageTarget: 18,
         costNow: 250000000
@@ -2134,69 +2208,65 @@
       calcEducation();
     }
 
-    function removeChild(idx) {
+    function removeChild(id) {
       if (state.children.length <= 1) return;
-      state.children.splice(idx, 1);
+      state.children = state.children.filter(c => c.id !== id);
       renderChildren();
       calcEducation();
     }
 
-    function updateChildField(idx, field, val) {
-      const c = state.children[idx];
-      if (!c) return;
+    function updateChild(id, field, val) {
+      const child = state.children.find(c => c.id === id);
+      if (!child) return;
       if (field === 'name') {
-        c.name = val;
+        child.name = val;
       } else if (field === 'costNow') {
-        c.costNow = parseFloat(val) || 0;
+        child.costNow = parseDigits(val);
       } else {
-        c[field] = parseInt(val, 10) || 0;
-        if (field === 'ageNow' && c.ageTarget <= c.ageNow) {
-          c.ageTarget = Math.min(22, c.ageNow + 1);
+        child[field] = parseInt(val, 10) || 0;
+        if (field === 'ageNow' && child.ageTarget <= child.ageNow) {
+          child.ageTarget = Math.min(25, child.ageNow + 1);
         }
       }
       calcEducation();
     }
 
     function renderChildren() {
-      const list = document.getElementById('children-list');
-      const btnAdd = document.getElementById('btn-add-child');
+      const container = document.getElementById('children-list');
       document.getElementById('child-count-badge').textContent = state.children.length;
-      btnAdd.disabled = state.children.length >= 5;
-      btnAdd.classList.toggle('opacity-40', state.children.length >= 5);
+      document.getElementById('btn-add-child').disabled = state.children.length >= 5;
+      document.getElementById('btn-add-child').classList.toggle('opacity-40', state.children.length >= 5);
 
-      list.innerHTML = state.children.map((c, idx) => `
+      container.innerHTML = state.children.map((c, idx) => `
         <div class="bg-base border border-borderSubtle rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <input type="text" value="${c.name}" oninput="updateChildField(${idx}, 'name', this.value)" class="bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-bold text-white outline-none w-36" />
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <div class="text-[10px] text-textMuted">Estimasi Masa Depan</div>
-                <div id="child-fv-${idx}" class="text-sm font-extrabold text-emerald-400">Rp 0</div>
-              </div>
-              ${idx > 0 ? `<button onclick="removeChild(${idx})" class="no-print px-2 py-1 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 text-xs font-semibold">Hapus</button>` : ''}
+            <input type="text" value="${c.name}" oninput="updateChild(${c.id}, 'name', this.value)" class="bg-transparent text-sm font-bold text-white border-b border-zinc-700 focus:border-white outline-none pb-0.5 w-36" />
+            <div class="flex items-center gap-2">
+              <span id="child-fv-${c.id}" class="text-xs font-bold text-emerald-400">Rp 0</span>
+              ${state.children.length > 1 ? `<button type="button" onclick="removeChild(${c.id})" class="no-print text-[11px] px-2 py-0.5 rounded bg-red-500/15 text-red-400 hover:bg-red-500/25">Hapus</button>` : ''}
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="space-y-1">
-              <div class="flex justify-between text-xs">
-                <span class="text-textMuted">Usia Sekarang</span>
-                <span class="font-bold text-white"><span id="child-agenow-val-${idx}">${c.ageNow}</span> thn</span>
+              <div class="flex justify-between text-[11px] text-textMuted">
+                <span>Usia Anak Skrg</span>
+                <span class="text-white font-bold"><span id="child-age-now-val-${c.id}">${c.ageNow}</span> thn</span>
               </div>
-              <input type="range" min="0" max="17" value="${c.ageNow}" oninput="updateChildField(${idx}, 'ageNow', this.value)" />
+              <input type="range" min="0" max="17" value="${c.ageNow}" oninput="updateChild(${c.id}, 'ageNow', this.value)" />
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between text-xs">
-                <span class="text-textMuted">Target Usia Kuliah</span>
-                <span class="font-bold text-white"><span id="child-agetarget-val-${idx}">${c.ageTarget}</span> thn</span>
+              <div class="flex justify-between text-[11px] text-textMuted">
+                <span>Target Usia Kuliah</span>
+                <span class="text-white font-bold"><span id="child-age-target-val-${c.id}">${c.ageTarget}</span> thn</span>
               </div>
-              <input type="range" min="15" max="22" value="${c.ageTarget}" oninput="updateChildField(${idx}, 'ageTarget', this.value)" />
+              <input type="range" min="15" max="25" value="${c.ageTarget}" oninput="updateChild(${c.id}, 'ageTarget', this.value)" />
             </div>
             <div class="space-y-1">
-              <div class="flex justify-between text-xs">
-                <span class="text-textMuted">Biaya Kuliah Kini</span>
-                <span id="child-cost-val-${idx}" class="font-bold text-white">${formatRpCompact(c.costNow)}</span>
+              <label class="text-[11px] text-textMuted block">Biaya Kuliah Saat Ini</label>
+              <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2.5 py-1">
+                <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
+                <input type="text" inputmode="numeric" value="${formatThousands(c.costNow)}" oninput="updateChild(${c.id}, 'costNow', this.value)" onblur="this.value = formatThousands(${c.costNow})" class="w-full text-right bg-transparent text-xs font-bold text-white outline-none" />
               </div>
-              <input type="range" min="50000000" max="2000000000" step="25000000" value="${c.costNow}" oninput="updateChildField(${idx}, 'costNow', this.value)" />
             </div>
           </div>
         </div>
@@ -2204,38 +2274,40 @@
     }
 
     function calcEducation() {
-      const inf = parseFloat(document.getElementById('edu-inf').value) / 100;
+      const inf = (parseFloat(document.getElementById('edu-inf').value) || 10) / 100;
       document.getElementById('edu-inf-val').textContent = (inf * 100).toFixed(1).replace('.', ',') + '%';
 
-      let total = 0;
+      let totalFV = 0;
       let minYears = 99;
 
-      state.children.forEach((c, idx) => {
-        const years = Math.max(1, c.ageTarget - c.ageNow);
-        const fv = c.costNow * Math.pow(1 + inf, years);
-        total += fv;
-        if (years < minYears) minYears = years;
+      state.children.forEach(c => {
+        const yrs = Math.max(1, c.ageTarget - c.ageNow);
+        if (yrs < minYears) minYears = yrs;
+        const fv = c.costNow * Math.pow(1 + inf, yrs);
+        totalFV += fv;
 
-        const fvEl = document.getElementById('child-fv-' + idx);
-        const ageNowEl = document.getElementById('child-agenow-val-' + idx);
-        const ageTargetEl = document.getElementById('child-agetarget-val-' + idx);
-        const costEl = document.getElementById('child-cost-val-' + idx);
-        if (fvEl) fvEl.textContent = formatRpCompact(fv);
-        if (ageNowEl) ageNowEl.textContent = c.ageNow;
-        if (ageTargetEl) ageTargetEl.textContent = c.ageTarget;
-        if (costEl) costEl.textContent = formatRpCompact(c.costNow);
+        const fvEl = document.getElementById('child-fv-' + c.id);
+        const nowEl = document.getElementById('child-age-now-val-' + c.id);
+        const tgtEl = document.getElementById('child-age-target-val-' + c.id);
+        if (fvEl) fvEl.textContent = `${formatRpCompact(fv)} (${yrs} thn)`;
+        if (nowEl) nowEl.textContent = c.ageNow;
+        if (tgtEl) tgtEl.textContent = c.ageTarget;
       });
 
-      state.eduTotal = total;
+      state.eduTotal = totalFV;
       state.eduMinYears = minYears === 99 ? 15 : minYears;
 
       document.getElementById('out-edu-years').textContent = state.eduMinYears + ' Tahun';
-      document.getElementById('out-edu-total').textContent = formatRpCompact(total);
+      document.getElementById('out-edu-total').textContent = formatRp(totalFV);
+
+      if (state.activeTargetLabel === 'Dana Pendidikan Anak') {
+        setActiveTarget('Dana Pendidikan Anak', totalFV, null);
+      }
       if (state.needsSubTab === 'summary') renderSummary();
     }
 
     // =========================================================================
-    // TAB 1D: LIABILITIES (HUTANG / KEWAJIBAN)
+    // TAB 1D: LIABILITIES
     // =========================================================================
     function onLiabInput(key, el) {
       state.liabilities[key] = parseDigits(el.value);
@@ -2246,8 +2318,10 @@
       const L = state.liabilities;
       const total = (L.usaha || 0) + (L.cc || 0) + (L.koperasi || 0) + (L.keluarga || 0) + (L.lainnya || 0);
       state.liabTotal = total;
-      const outEl = document.getElementById('out-liab-total');
-      if (outEl) outEl.textContent = formatRp(total);
+      document.getElementById('out-liab-total').textContent = formatRp(total);
+      if (state.activeTargetLabel === 'Pelunasan Liabilities') {
+        setActiveTarget('Pelunasan Liabilities', total, null);
+      }
       if (state.needsSubTab === 'summary') renderSummary();
     }
 
@@ -2266,96 +2340,100 @@
 
     function setFuneralType(type) {
       state.funeralType = type;
-      const isMuslim = type === 'muslim';
-      document.getElementById('fun-btn-muslim').className = isMuslim
+      const isM = type === 'muslim';
+      document.getElementById('fun-btn-muslim').className = isM
         ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base transition-all'
         : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-textMuted hover:text-textPrimary transition-all';
-      document.getElementById('fun-btn-nonmuslim').className = !isMuslim
+      document.getElementById('fun-btn-nonmuslim').className = !isM
         ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base transition-all'
         : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-textMuted hover:text-textPrimary transition-all';
-      document.getElementById('fun-desc-muslim').classList.toggle('hidden', !isMuslim);
-      document.getElementById('fun-desc-nonmuslim').classList.toggle('hidden', isMuslim);
+      document.getElementById('fun-desc-muslim').classList.toggle('hidden', !isM);
+      document.getElementById('fun-desc-nonmuslim').classList.toggle('hidden', isM);
       calcInheritance();
     }
 
     function calcInheritance() {
-      const npop = Math.max(0, state.inhNpop);
-      const npoptkp = Math.max(0, state.inhNpoptkp);
       const bphtbRate = parseFloat(document.getElementById('inh-bphtb-rate').value) || 0;
       const adminRate = parseFloat(document.getElementById('inh-admin-rate').value) || 0;
+      const funYears = parseInt(document.getElementById('fun-years').value, 10) || 0;
+      const funInf = (parseFloat(document.getElementById('fun-inf').value) || 0) / 100;
 
       document.getElementById('inh-bphtb-rate-val').textContent = bphtbRate.toFixed(1).replace('.', ',') + '%';
       document.getElementById('inh-admin-rate-val').textContent = adminRate.toFixed(2).replace('.', ',') + '%';
-
-      const taxable = Math.max(0, npop - npoptkp);
-      const bphtb = taxable * (bphtbRate / 100);
-      const adminCost = npop * (adminRate / 100);
-      const transferTotal = bphtb + adminCost;
-
-      // Funeral Fee + Inflation
-      const funBase = state.funeralType === 'muslim' ? 100000000 : 150000000;
-      const funYears = parseInt(document.getElementById('fun-years').value, 10) || 0;
-      const funInf = (parseFloat(document.getElementById('fun-inf').value) || 0) / 100;
-      const funTotal = funBase * Math.pow(1 + funInf, funYears);
-
       document.getElementById('fun-years-val').textContent = funYears;
       document.getElementById('fun-inf-val').textContent = (funInf * 100).toFixed(1).replace('.', ',') + '%';
 
-      const grandTotal = transferTotal + funTotal;
+      const taxable = Math.max(0, state.inhNpop - state.inhNpoptkp);
+      const bphtb = taxable * (bphtbRate / 100);
+      const admin = state.inhNpop * (adminRate / 100);
+      const transferTotal = bphtb + admin;
+
+      const baseFuneral = state.funeralType === 'muslim' ? 100000000 : 150000000;
+      const funeralFV = baseFuneral * Math.pow(1 + funInf, funYears);
+      const grandTotal = transferTotal + funeralFV;
+
       state.inhGrandTotal = grandTotal;
 
       document.getElementById('out-inh-bphtb').textContent = formatRp(bphtb);
-      document.getElementById('out-inh-admin').textContent = formatRp(adminCost);
+      document.getElementById('out-inh-admin').textContent = formatRp(admin);
       document.getElementById('out-inh-transfer-total').textContent = formatRp(transferTotal);
-      document.getElementById('out-fun-total').textContent = formatRp(funTotal);
-      document.getElementById('out-fun-base').textContent = 'Nilai saat ini: ' + formatRp(funBase);
+      document.getElementById('out-fun-base').textContent = 'Nilai saat ini: ' + formatRp(baseFuneral);
+      document.getElementById('out-fun-total').textContent = formatRp(funeralFV);
       document.getElementById('out-inh-grand-total').textContent = formatRp(grandTotal);
 
+      if (state.activeTargetLabel === 'Final Inheritance & Funeral') {
+        setActiveTarget('Final Inheritance & Funeral', grandTotal, null);
+      }
       if (state.needsSubTab === 'summary') renderSummary();
     }
 
     // =========================================================================
-    // TAB 1F: ASSET MULTIPLICATION (CERMIN ASET)
+    // TAB 1F: ASSET MULTIPLICATION
     // =========================================================================
-    function onMultAssetSlider(val) {
-      state.multAsset = parseFloat(val) || 0;
-      document.getElementById('mult-asset-input').value = formatThousands(state.multAsset);
-      calcMultiplication();
-    }
-
     function onMultAssetText(val) {
       const num = parseDigits(val);
       state.multAsset = num;
       const slider = document.getElementById('mult-asset-slider');
-      slider.max = num > 50000000000 ? Math.ceil(num / 10000000000) * 10000000000 : 50000000000;
-      slider.value = Math.max(500000000, num);
+      slider.max = Math.max(50000000000, num);
+      slider.value = num;
+      calcMultiplication();
+    }
+
+    function onMultAssetSlider(val) {
+      const num = parseInt(val, 10) || 0;
+      state.multAsset = num;
+      document.getElementById('mult-asset-input').value = formatThousands(num);
       calcMultiplication();
     }
 
     function calcMultiplication() {
-      const asset = Math.max(0, state.multAsset);
       const allocPct = parseInt(document.getElementById('mult-alloc').value, 10) || 10;
       const factor = parseInt(document.getElementById('mult-factor').value, 10) || 10;
-
-      const premi = asset * (allocPct / 100);
-      const up = premi * factor;
-      const remainingAsset = asset - premi;
-      const totalEstate = remainingAsset + up;
-      state.multUP = up;
 
       document.getElementById('mult-alloc-val').textContent = allocPct;
       document.getElementById('mult-factor-val').textContent = factor;
       document.getElementById('out-mult-alloc-pct').textContent = allocPct;
+
+      const premi = state.multAsset * (allocPct / 100);
+      const up = premi * factor;
+      const remainingAsset = state.multAsset - premi;
+      const totalEstate = remainingAsset + up;
+
+      state.multUP = up;
+
       document.getElementById('out-mult-premi').textContent = formatRpCompact(premi);
       document.getElementById('out-mult-up').textContent = formatRpCompact(up);
       document.getElementById('out-mult-total-estate').textContent = formatRpCompact(totalEstate);
-      document.getElementById('out-mult-growth').textContent = `Sisa aset ${100 - allocPct}% (${formatRpCompact(remainingAsset)}) + Cermin Aset`;
+      document.getElementById('out-mult-growth').textContent = `Sisa aset ${100 - allocPct}% + Cermin Aset`;
 
+      if (state.activeTargetLabel === 'Asset Multiplication (UP)') {
+        setActiveTarget('Asset Multiplication (UP)', up, null);
+      }
       if (state.needsSubTab === 'summary') renderSummary();
     }
 
     // =========================================================================
-    // TAB 1G: TOTALAN / CHECKLIST KEBUTUHAN GABUNGAN
+    // TAB 1G: TOTAL CHECKLIST (SUMMARY)
     // =========================================================================
     function toggleSummaryItem(key) {
       state.summaryChecks[key] = !state.summaryChecks[key];
@@ -2367,125 +2445,72 @@
       renderSummary();
     }
 
-    function toggleAllSummary(val) {
-      ['living', 'retirement', 'education', 'liabilities', 'inheritance', 'multiplication'].forEach(k => {
-        state.summaryChecks[k] = val;
+    function toggleAllSummary(checked) {
+      ['liabilities', 'living', 'inheritance', 'education', 'retirement', 'multiplication'].forEach(k => {
+        state.summaryChecks[k] = checked;
       });
       renderSummary();
     }
 
     function renderSummary() {
-      const c = state.summaryChecks;
-      const livingVal = c.livingMode === '3yr' ? state.living3Yr : state.living5Yr;
-
-      const rows = [
-        {
-          key: 'liabilities',
-          title: 'Liabilities (Pelunasan Hutang)',
-          sub: 'Kredit usaha, kartu kredit, koperasi & pinjaman keluarga',
-          val: state.liabTotal
-        },
-        {
-          key: 'living',
-          title: 'Income Replacement (' + (c.livingMode === '3yr' ? '3 Tahun' : '5 Tahun') + ')',
-          sub: 'Pengganti income sementara saat risiko sakit kritis',
-          val: livingVal,
-          extra: `
-            <div class="inline-flex bg-surface p-0.5 rounded-lg border border-borderSubtle ml-2" onclick="event.stopPropagation()">
-              <button onclick="setSummaryLivingMode('3yr')" class="px-2 py-0.5 rounded text-[10px] font-bold ${c.livingMode === '3yr' ? 'bg-textPrimary text-base' : 'text-textMuted'}">3 Thn</button>
-              <button onclick="setSummaryLivingMode('5yr')" class="px-2 py-0.5 rounded text-[10px] font-bold ${c.livingMode === '5yr' ? 'bg-textPrimary text-base' : 'text-textMuted'}">5 Thn</button>
-            </div>
-          `
-        },
-        {
-          key: 'inheritance',
-          title: 'Final Inheritance + Funeral Fee',
-          sub: 'BPHTB waris, legalitas transfer harta & biaya kedukaan',
-          val: state.inhGrandTotal
-        },
-        {
-          key: 'education',
-          title: 'Education (' + state.children.length + ' Anak)',
-          sub: 'Estimasi biaya kuliah dengan inflasi pendidikan',
-          val: state.eduTotal
-        },
-        {
-          key: 'retirement',
-          title: 'Pension Fund',
-          sub: 'Target hari tua (sudah memperhitungkan inflasi)',
-          val: state.retTotal
-        },
-        {
-          key: 'multiplication',
-          title: '+ Asset Multiplication (Cermin Aset / UP)',
-          sub: 'Manfaat jiwa dari strategi alokasi premi aset',
-          val: state.multUP
-        }
+      const livingAmt = state.summaryChecks.livingMode === '3yr' ? state.living3Yr : state.living5Yr;
+      const items = [
+        { key: 'liabilities', label: 'Liabilities (Pelunasan Hutang)', amount: state.liabTotal },
+        { key: 'living', label: `Income Replacement (${state.summaryChecks.livingMode === '3yr' ? '3 Thn' : '5 Thn'})`, amount: livingAmt, isLiving: true },
+        { key: 'inheritance', label: 'Final Inheritance + Funeral Fee', amount: state.inhGrandTotal },
+        { key: 'education', label: `Education (${state.children.length} Anak)`, amount: state.eduTotal },
+        { key: 'retirement', label: 'Pension Fund', amount: state.retTotal },
+        { key: 'multiplication', label: '+ Asset Multiplication (Cermin Aset)', amount: state.multUP }
       ];
 
-      let grandTotal = 0;
-      let selectedCount = 0;
+      let total = 0;
+      let count = 0;
 
-      const listEl = document.getElementById('summary-checklist');
-      if (!listEl) return;
-
-      listEl.innerHTML = rows.map(r => {
-        const checked = !!c[r.key];
-        if (checked) {
-          grandTotal += r.val;
-          selectedCount++;
-        }
+      const html = items.map(item => {
+        const active = !!state.summaryChecks[item.key];
+        if (active) { total += item.amount; count++; }
         return `
-          <div onclick="toggleSummaryItem('${r.key}')" class="cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all ${checked ? 'bg-base border-emerald-500/50' : 'bg-base/50 border-borderSubtle opacity-70 hover:opacity-100'}">
-            <div class="flex items-start gap-3 min-w-0">
-              <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border ${checked ? 'bg-emerald-500 border-emerald-500 text-base' : 'border-zinc-600 bg-transparent'}">
-                ${checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-              </div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center text-xs sm:text-sm font-bold text-white" style="color: #FFFFFF;">
-                  <span>${r.title}</span>
-                  ${r.extra || ''}
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-base border ${active ? 'border-emerald-500/50' : 'border-borderSubtle opacity-60'} rounded-xl p-3.5 transition-all">
+            <label class="flex items-center gap-3 cursor-pointer flex-1">
+              <input type="checkbox" ${active ? 'checked' : ''} onchange="toggleSummaryItem('${item.key}')" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+              <span class="text-xs sm:text-sm font-semibold text-white">${item.label}</span>
+            </label>
+            <div class="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0">
+              ${item.isLiving ? `
+                <div class="no-print inline-flex bg-surface p-0.5 rounded-lg border border-borderSubtle text-[10px]">
+                  <button type="button" onclick="setSummaryLivingMode('3yr')" class="px-2 py-0.5 rounded ${state.summaryChecks.livingMode === '3yr' ? 'bg-textPrimary text-base font-bold' : 'text-textMuted'}">3 Thn</button>
+                  <button type="button" onclick="setSummaryLivingMode('5yr')" class="px-2 py-0.5 rounded ${state.summaryChecks.livingMode === '5yr' ? 'bg-textPrimary text-base font-bold' : 'text-textMuted'}">5 Thn</button>
                 </div>
-                <div class="text-[11px] text-textMuted mt-0.5">${r.sub}</div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-sm sm:text-[15px] font-extrabold text-white" style="color: #FFFFFF;">${formatRp(r.val)}</div>
+              ` : ''}
+              <span class="text-sm sm:text-[16px] font-bold text-white" style="color: #FFFFFF;">${formatRp(item.amount)}</span>
             </div>
           </div>
         `;
       }).join('');
 
-      state.summaryTotal = grandTotal;
-      document.getElementById('summary-selected-count').textContent = selectedCount;
-      document.getElementById('summary-grand-total').textContent = formatRp(grandTotal);
+      state.summaryTotal = total;
+      document.getElementById('summary-checklist').innerHTML = html;
+      document.getElementById('summary-selected-count').textContent = count;
+      document.getElementById('summary-grand-total').textContent = formatRp(total);
     }
 
     // =========================================================================
-    // FINANCIAL MATH HELPERS (TAB 2 & TAB 3)
+    // ACTIVE TARGET BRIDGE (TAB 1 -> TAB 2 -> TAB 3)
     // =========================================================================
-    function calcPMT(targetFV, annualRatePct, years) {
-      const n = Math.max(1, Math.round(years * 12));
-      const r = (annualRatePct / 100) / 12;
-      if (r <= 0) return targetFV / n;
-      const factor = (Math.pow(1 + r, n) - 1) / r;
-      return targetFV / factor;
+    function setActiveTarget(label, amount, defaultYears) {
+      state.activeTargetLabel = label;
+      state.activeTargetAmount = amount;
+      document.getElementById('sticky-target-label').textContent = 'Target Aktif: ' + label;
+      document.getElementById('sticky-target-value').textContent = formatRp(amount);
+      if (defaultYears != null) {
+        const yrs = Math.min(35, Math.max(1, Math.round(defaultYears)));
+        document.getElementById('inst-years-slider').value = yrs;
+      }
     }
 
-    function calcNPERMonths(targetFV, monthlyPmt, annualRatePct) {
-      if (monthlyPmt <= 0 || targetFV <= 0) return Infinity;
-      const r = (annualRatePct / 100) / 12;
-      if (r <= 0) return targetFV / monthlyPmt;
-      const val = 1 + (targetFV * r) / monthlyPmt;
-      if (val <= 0) return Infinity;
-      return Math.log(val) / Math.log(1 + r);
-    }
-
-    function calcFVMonthly(monthlyPmt, annualRatePct, months) {
-      const n = Math.max(0, months);
-      const r = (annualRatePct / 100) / 12;
-      if (r <= 0) return monthlyPmt * n;
-      return monthlyPmt * ((Math.pow(1 + r, n) - 1) / r);
+    function selectTargetAndGo(label, amount, defaultYears) {
+      setActiveTarget(label, amount, defaultYears);
+      setProteksiTab(2);
     }
 
     // =========================================================================
@@ -2493,8 +2518,7 @@
     // =========================================================================
     function onTab2TargetEdit(val) {
       const num = parseDigits(val);
-      state.activeTargetAmount = num;
-      document.getElementById('sticky-target-value').textContent = formatRpCompact(num);
+      setActiveTarget('Target Custom', num, null);
       renderInstruments();
     }
 
@@ -2512,20 +2536,22 @@
       renderInstruments();
     }
 
-    function onInstMonthlyChange(val) {
-      state.monthlySavingAbility = parseFloat(val) || 0;
-      document.getElementById('inst-monthly-input').value = formatThousands(state.monthlySavingAbility);
-      renderInstruments();
-    }
-
     function onInstMonthlyText(val) {
       const num = parseDigits(val);
       state.monthlySavingAbility = num;
       const slider = document.getElementById('inst-monthly-slider');
-      const newMax = num > 500000000 ? Math.ceil(num / 100000000) * 100000000 : 500000000;
-      slider.max = newMax;
+      if (num > parseInt(slider.max, 10)) {
+        slider.max = Math.ceil(num / 100000000) * 100000000;
+        document.getElementById('inst-monthly-max-label').textContent = formatRpCompact(parseInt(slider.max, 10));
+      }
       slider.value = Math.max(500000, num);
-      document.getElementById('inst-monthly-max-label').textContent = formatRpCompact(newMax) + ' (bisa ketik manual lebih tinggi)';
+      renderInstruments();
+    }
+
+    function onInstMonthlyChange(val) {
+      const num = parseInt(val, 10) || 500000;
+      state.monthlySavingAbility = num;
+      document.getElementById('inst-monthly-input').value = formatThousands(num);
       renderInstruments();
     }
 
@@ -2535,138 +2561,128 @@
       inst.active = !inst.active;
       renderInstrumentChips();
       renderInstruments();
+      populateRiskInstrumentSelect();
     }
 
-    function onInstRateChange(id, val) {
+    function updateInstrumentRate(id, val) {
       const inst = instruments.find(i => i.id === id);
       if (!inst) return;
-      inst.rate = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      inst.rate = Math.max(0, parseFloat(val) || 0);
       renderInstruments();
+      populateRiskInstrumentSelect();
     }
 
     function renderInstrumentChips() {
-      const container = document.getElementById('instrument-chips');
-      if (!container) return;
-      container.innerHTML = instruments.map(i => `
-        <button onclick="toggleInstrument('${i.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${i.active ? 'bg-textPrimary text-base border-textPrimary' : 'bg-base text-textMuted border-borderSubtle hover:text-textPrimary'}">
-          ${i.active ? '✓ ' : '+ '}${i.name}
+      const wrap = document.getElementById('instrument-chips');
+      wrap.innerHTML = instruments.map(inst => `
+        <button type="button" onclick="toggleInstrument('${inst.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${inst.active ? 'bg-textPrimary text-base border-textPrimary' : 'bg-base text-textMuted border-borderSubtle hover:text-white'}">
+          ${inst.active ? '✓ ' : '+ '}${inst.name}
         </button>
       `).join('');
     }
 
-    function getRiskBadgeClass(risk) {
-      if (risk === 'Rendah') return 'bg-emerald-500/15 text-emerald-400';
-      if (risk === 'Menengah') return 'bg-amber-500/15 text-amber-400';
-      return 'bg-red-500/15 text-red-400';
-    }
-
     function renderInstruments() {
-      const target = Math.max(0, state.activeTargetAmount);
+      const target = state.activeTargetAmount;
       const years = parseInt(document.getElementById('inst-years-slider').value, 10) || 5;
       document.getElementById('inst-years-val').textContent = years;
 
       const activeList = instruments.filter(i => i.active);
       const grid = document.getElementById('instrument-cards');
-      const selectEl = document.getElementById('tab2-risk-inst-select');
 
-      if (selectEl) {
-        const listForSelect = activeList.length ? activeList : instruments;
-        if (!listForSelect.some(i => i.id === state.selectedRiskInstrumentId)) {
-          state.selectedRiskInstrumentId = listForSelect[0].id;
-        }
-        selectEl.innerHTML = listForSelect.map(i => `
-          <option value="${i.id}" ${i.id === state.selectedRiskInstrumentId ? 'selected' : ''}>${i.name} (${i.rate.toFixed(1).replace('.', ',')}%/thn)</option>
-        `).join('');
-      }
-
-      if (!grid) return;
       if (activeList.length === 0) {
-        grid.innerHTML = '<div class="md:col-span-2 text-center py-8 text-xs text-textMuted bg-surface border border-borderSubtle rounded-2xl">Pilih minimal 1 instrumen di atas untuk melihat perbandingan.</div>';
+        grid.innerHTML = `<div class="md:col-span-2 bg-surface border border-borderSubtle rounded-2xl p-6 text-center text-xs text-textMuted">Pilih minimal 1 instrumen pada tombol filter di atas.</div>`;
         return;
       }
 
       grid.innerHTML = activeList.map(inst => {
-        let primaryLabel = '';
-        let primaryVal = '';
-        let secondaryInfo = '';
+        const riskColor = inst.risk === 'Rendah' ? 'text-emerald-400 bg-emerald-500/10'
+          : inst.risk === 'Menengah' ? 'text-amber-400 bg-amber-500/10'
+          : 'text-red-400 bg-red-500/10';
 
+        let mainLabel = '', mainValue = '', subInfo = '';
         if (state.instMode === 'saving') {
           const pmt = calcPMT(target, inst.rate, years);
-          const totalDeposit = pmt * years * 12;
-          primaryLabel = `Setoran / Bulan (${years} Thn)`;
-          primaryVal = formatRp(pmt);
-          secondaryInfo = `Setoran/Thn: ${formatRpCompact(pmt * 12)} · Total Modal: ${formatRpCompact(totalDeposit)}`;
+          mainLabel = `Setoran / Bulan (${years} Thn)`;
+          mainValue = formatRp(pmt);
+          subInfo = `Per tahun: ${formatRp(pmt * 12)}`;
         } else {
-          const months = calcNPERMonths(target, state.monthlySavingAbility, inst.rate);
-          const yrs = months / 12;
-          primaryLabel = 'Estimasi Waktu Terkumpul';
-          primaryVal = isFinite(yrs) ? (yrs < 1 ? `${Math.ceil(months)} Bulan` : `${yrs.toFixed(1).replace('.', ',')} Tahun`) : '> 99 Tahun';
-          secondaryInfo = isFinite(months) ? `Total Setoran Pokok: ${formatRpCompact(state.monthlySavingAbility * months)}` : 'Setoran terlalu kecil';
+          const yrsNeeded = calcNPERYears(target, state.monthlySavingAbility, inst.rate);
+          mainLabel = `Waktu Dibutuhkan (${formatRpCompact(state.monthlySavingAbility)}/bln)`;
+          mainValue = isFinite(yrsNeeded) ? `${yrsNeeded.toFixed(1).replace('.', ',')} Tahun` : '> 100 Tahun';
+          subInfo = isFinite(yrsNeeded) ? `Sekitar ${Math.ceil(yrsNeeded * 12)} bulan rutin tanpa putus` : 'Return/setoran terlalu kecil';
         }
 
         return `
           <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
-            <div class="space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-sm sm:text-base font-bold text-white" style="color: #FFFFFF;">${inst.name}</h3>
-                <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2 py-0.5 shrink-0">
-                  <input type="number" step="0.1" min="0" max="100" value="${inst.rate}" onchange="onInstRateChange('${inst.id}', this.value)" class="w-12 text-right bg-transparent text-xs font-bold text-emerald-400 outline-none" />
-                  <span class="text-[10px] text-emerald-400 ml-0.5">%</span>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-[15px] font-bold text-white" style="color: #FFFFFF;">${inst.name}</h3>
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${riskColor}">Risiko: ${inst.risk}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface2 text-textMuted">${inst.liq}</span>
                 </div>
               </div>
-
-              <div class="bg-base border border-borderSubtle rounded-xl p-3">
-                <div class="text-[11px] text-textMuted">${primaryLabel}</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5" style="color: #FFFFFF;">${primaryVal}</div>
-                <div class="text-[11px] text-textMuted mt-1">${secondaryInfo}</div>
+              <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2 py-1 shrink-0">
+                <input type="number" step="0.1" min="0" max="100" value="${inst.rate}" onchange="updateInstrumentRate('${inst.id}', this.value)" class="w-11 text-right bg-transparent text-xs font-bold text-white outline-none" />
+                <span class="text-[11px] text-amber-400 ml-0.5">%</span>
               </div>
-
-              <div class="flex flex-wrap gap-1.5">
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${getRiskBadgeClass(inst.risk)}">Risiko: ${inst.risk}</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface2 text-textMuted">Likuiditas: ${inst.liq}</span>
-              </div>
-              <p class="text-[11px] text-textMuted leading-relaxed">${inst.note}</p>
             </div>
 
-            <button onclick="goToRiskSim('${inst.id}')" class="no-print w-full py-2 rounded-xl bg-base hover:bg-surface2 border border-borderSubtle text-xs font-semibold text-white transition-all">
-              Uji Risiko dengan ${inst.name} →
-            </button>
+            <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
+              <div class="text-[11px] text-textMuted">${mainLabel}</div>
+              <div class="text-xl font-extrabold text-white mt-0.5" style="color: #FFFFFF;">${mainValue}</div>
+              <div class="text-[11px] text-textMuted mt-0.5">${subInfo}</div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <p class="text-[11px] text-textMuted leading-snug flex-1">${inst.note}</p>
+              <button type="button" onclick="goToRiskSim('${inst.id}')" class="no-print shrink-0 px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[11px] font-bold text-red-400 transition-all">
+                Uji Risiko →
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function populateRiskInstrumentSelect() {
+      const sel = document.getElementById('tab2-risk-inst-select');
+      if (!sel) return;
+      const list = instruments.filter(i => i.active);
+      const source = list.length ? list : instruments;
+      if (!source.some(i => i.id === state.selectedRiskInstrumentId)) {
+        state.selectedRiskInstrumentId = source[0].id;
+      }
+      sel.innerHTML = source.map(i => `<option value="${i.id}" ${i.id === state.selectedRiskInstrumentId ? 'selected' : ''}>${i.name} (${i.rate}%/thn)</option>`).join('');
     }
 
     function onSelectRiskInstrument(id) {
       state.selectedRiskInstrumentId = id;
     }
 
-    function goToRiskSim(instId) {
-      if (instId) state.selectedRiskInstrumentId = instId;
-      setProteksiTab(3);
-    }
-
-    function syncRiskFromTab2() {
+    function syncRiskSimFromInstrument() {
       const inst = instruments.find(i => i.id === state.selectedRiskInstrumentId) || instruments[0];
-      const years = parseInt(document.getElementById('inst-years-slider').value, 10) || 5;
+      const retSlider = document.getElementById('risk-return-slider');
+      const mSlider = document.getElementById('risk-monthly-slider');
 
       let monthly = state.monthlySavingAbility;
       if (state.instMode === 'saving') {
+        const years = parseInt(document.getElementById('inst-years-slider').value, 10) || 5;
         monthly = Math.round(calcPMT(state.activeTargetAmount, inst.rate, years));
       }
 
-      const mSlider = document.getElementById('risk-monthly-slider');
-      const rSlider = document.getElementById('risk-return-slider');
-      if (mSlider) {
-        mSlider.max = Math.max(500000000, Math.ceil(monthly / 10000000) * 10000000);
-        mSlider.value = Math.max(100000, monthly);
+      if (monthly > parseInt(mSlider.max, 10)) {
+        mSlider.max = Math.ceil(monthly / 100000000) * 100000000;
       }
-      if (rSlider) {
-        rSlider.value = Math.min(50, inst.rate);
-      }
-      const badge = document.getElementById('risk-inst-badge');
-      if (badge) {
-        badge.textContent = `Instrumen: ${inst.name} (${inst.rate.toFixed(1).replace('.', ',')}%/thn)`;
-      }
+      mSlider.value = Math.max(100000, monthly);
+      retSlider.value = inst.rate;
+
+      document.getElementById('risk-inst-badge').textContent = `Instrumen: ${inst.name} (${inst.rate}%)`;
+    }
+
+    function goToRiskSim(instId) {
+      if (instId) state.selectedRiskInstrumentId = instId;
+      setProteksiTab(3);
     }
 
     // =========================================================================
@@ -2678,62 +2694,64 @@
 
     function calcRiskSim() {
       const target = Math.max(1, state.activeTargetAmount);
-      const monthly = parseFloat(document.getElementById('risk-monthly-slider').value) || 5000000;
+      const monthly = parseInt(document.getElementById('risk-monthly-slider').value, 10) || 1000000;
       const rate = parseFloat(document.getElementById('risk-return-slider').value) || 0;
 
       document.getElementById('risk-monthly-val').textContent = formatRp(monthly);
       document.getElementById('risk-return-val').textContent = rate.toFixed(1).replace('.', ',') + '% / thn';
 
-      const monthsNeeded = Math.max(6, Math.min(360, Math.ceil(calcNPERMonths(target, monthly, rate))));
+      const totalYearsNeeded = calcNPERYears(target, monthly, rate);
+      const maxMonths = Math.min(360, Math.max(12, isFinite(totalYearsNeeded) ? Math.ceil(totalYearsNeeded * 12) : 120));
+
       const monthSlider = document.getElementById('risk-month-slider');
-      monthSlider.max = monthsNeeded;
-      if (parseInt(monthSlider.value, 10) > monthsNeeded) {
-        monthSlider.value = Math.min(3, monthsNeeded);
+      monthSlider.max = maxMonths;
+      let riskMonth = parseInt(monthSlider.value, 10) || 3;
+      if (riskMonth > maxMonths) {
+        riskMonth = maxMonths;
+        monthSlider.value = riskMonth;
       }
 
-      const riskMonth = parseInt(monthSlider.value, 10) || 1;
-      document.getElementById('risk-month-badge').textContent = 'Bulan ke-' + riskMonth;
-      document.getElementById('risk-month-mid').textContent = 'Bulan ke-' + Math.round(monthsNeeded / 2);
-      document.getElementById('risk-month-max').textContent = `Bln ke-${monthsNeeded} (Tercapai)`;
+      document.getElementById('risk-month-badge').textContent = `Bulan ke-${riskMonth}`;
+      document.getElementById('risk-month-mid').textContent = `Bulan ke-${Math.round(maxMonths / 2)}`;
+      document.getElementById('risk-month-max').textContent = `Bln ${maxMonths} (Target)`;
 
-      const saved = Math.min(target, calcFVMonthly(monthly, rate, riskMonth));
+      const saved = Math.min(target, calcFVSeries(monthly, rate, riskMonth));
       const gap = Math.max(0, target - saved);
       const pctSaved = Math.min(100, (saved / target) * 100);
       const pctGap = Math.max(0, 100 - pctSaved);
 
       document.getElementById('risk-out-saved').textContent = formatRp(saved);
-      document.getElementById('risk-out-pct').textContent = pctSaved.toFixed(1).replace('.', ',') + '% dari target';
+      document.getElementById('risk-out-pct').textContent = `${pctSaved.toFixed(1).replace('.', ',')}% dari target`;
       document.getElementById('risk-out-target').textContent = formatRp(target);
       document.getElementById('risk-out-target-label').textContent = state.activeTargetLabel;
       document.getElementById('risk-out-gap').textContent = gap > 0 ? '-' + formatRp(gap) : 'Rp 0 (Aman)';
 
       document.getElementById('bar-pct-saved').textContent = pctSaved.toFixed(1).replace('.', ',') + '%';
       document.getElementById('bar-pct-gap').textContent = pctGap.toFixed(1).replace('.', ',') + '%';
-      document.getElementById('bar-saved-fill').style.width = Math.max(pctSaved, 1.5) + '%';
+      document.getElementById('bar-saved-fill').style.width = Math.max(2, pctSaved) + '%';
 
-      document.getElementById('prompt-month').textContent = 'Bulan ke-' + riskMonth;
+      document.getElementById('prompt-month').textContent = `Bulan ke-${riskMonth}`;
       document.getElementById('prompt-gap').textContent = formatRp(gap);
 
-      // Render compact visual timeline (up to 12 nodes)
+      // Render Timeline Pills
       const tl = document.getElementById('risk-timeline');
-      if (tl) {
-        const nodes = [];
-        const startM = Math.max(1, riskMonth - 4);
-        const endM = Math.min(monthsNeeded, startM + 9);
-        for (let m = startM; m <= endM; m++) {
-          if (m < riskMonth) {
-            nodes.push(`<div class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-semibold text-emerald-400">Bln ${m} ✓</div>`);
-          } else if (m === riskMonth) {
-            nodes.push(`<div class="shrink-0 px-3 py-1.5 rounded-lg bg-red-500 text-white text-[11px] font-extrabold pulse-red">Bln ${m} · RISIKO!</div>`);
-          } else {
-            nodes.push(`<div class="shrink-0 px-2.5 py-1.5 rounded-lg bg-base border border-borderSubtle text-[11px] text-zinc-500">Bln ${m}</div>`);
-          }
-        }
-        if (endM < monthsNeeded) {
-          nodes.push(`<div class="shrink-0 px-2.5 py-1.5 rounded-lg bg-base border border-dashed border-zinc-700 text-[11px] text-zinc-500">... Bln ${monthsNeeded}</div>`);
-        }
-        tl.innerHTML = nodes.join('<span class="text-zinc-700 text-xs">→</span>');
+      const pills = [];
+      const showCount = Math.min(riskMonth, 8);
+      const startM = Math.max(1, riskMonth - showCount + 1);
+      if (startM > 1) {
+        pills.push(`<div class="shrink-0 px-2.5 py-1.5 rounded-lg bg-surface2 text-[11px] text-textMuted">Bln 1..${startM - 1}</div>`);
       }
+      for (let m = startM; m <= riskMonth; m++) {
+        if (m < riskMonth) {
+          pills.push(`<div class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-semibold text-emerald-400">Bln ${m}</div>`);
+        } else {
+          pills.push(`<div class="shrink-0 px-3 py-1.5 rounded-lg bg-red-500 text-white text-[11px] font-extrabold pulse-red">⚡ RISIKO (Bln ${m})</div>`);
+        }
+      }
+      if (riskMonth < maxMonths) {
+        pills.push(`<div class="shrink-0 px-2.5 py-1.5 rounded-lg bg-base border border-dashed border-red-500/40 text-[11px] text-red-400">Sisa ${maxMonths - riskMonth} bln terhenti</div>`);
+      }
+      tl.innerHTML = pills.join('');
     }
 
     function toggleDisc(idx) {
@@ -2748,77 +2766,127 @@
       if (k < 0 || k > n) return 0;
       if (k === 0 || k === n) return 1;
       let res = 1;
-      for (let i = 1; i <= Math.min(k, n - k); i++) {
-        res = (res * (n - i + 1)) / i;
-      }
+      for (let i = 1; i <= k; i++) res = res * (n - i + 1) / i;
       return res;
     }
 
-    function bpGen1to8(rekrutPerYear, col) {
+    function bpGen1to8(col, rekrut) {
       if (col <= 0) return 0;
       let total = 0;
-      const maxGen = Math.min(8, col);
-      for (let g = 1; g <= maxGen; g++) {
-        total += Math.pow(rekrutPerYear, g) * comb(col, g);
+      const maxG = Math.min(8, col);
+      for (let g = 1; g <= maxG; g++) {
+        total += Math.pow(rekrut, g) * comb(col, g);
       }
       return total;
     }
 
-    function calcPersonalSalesMonthly(alpAnnual, yearIdx, baseComm) {
-      // Penjualan pribadi murni: Komisi Pribadi dibayar 24 bulan (Thn berjalan + Thn lalu mulai Thn ke-2)
-      const commCurr = (alpAnnual * baseComm) / 12;
-      const commPrev = yearIdx >= 2 ? (alpAnnual * baseComm) / 12 : 0;
-
-      // Setelah capai target 300 jt ALP di Thn ke-1, mulai Thn ke-2 penjualan pribadi
-      // juga masuk ke OR Unit (55% x Base Commission) dengan akumulasi Thn berjalan + Thn lalu mulai Thn ke-3.
-      // Belum ada tim yg jualan sebagai OR Generasi.
+    // Personal Sales (Penjualan pribadi murni; jika >= 300jt ALP, Thn 2+ dapat OR Unit 55% x BaseComm)
+    function calcPersonalSalesMonthly(yearIdx, alp) {
+      const c = state.baseCommission;
+      const comm1Yr = (c * alp) / 12;
+      const personalComm = yearIdx === 1 ? comm1Yr : comm1Yr * 2; // Dibayar 24 bln (akumulasi thn berjalan + thn lalu)
       let orUnit = 0;
-      if (alpAnnual >= 300000000 && yearIdx >= 2) {
-        const orUnitRate = 0.55 * baseComm;
-        const orCurr = (alpAnnual * orUnitRate) / 12;
-        const orPrev = yearIdx >= 3 ? (alpAnnual * orUnitRate) / 12 : 0;
-        orUnit = orCurr + orPrev;
+      if (alp >= 300000000 && yearIdx >= 2) {
+        const orUnitRate = 0.55 * c;
+        const or1Yr = (orUnitRate * alp) / 12;
+        orUnit = yearIdx === 2 ? or1Yr : or1Yr * 2;
       }
-
-      return commCurr + commPrev + orUnit;
+      return personalComm + orUnit;
     }
 
-    function calcAgencyMonthly(rekrut, alpPerPerson, realizationPct, yearIdx, baseComm) {
-      const real = realizationPct / 100;
-      const orUnitRate = 0.55 * baseComm;
-      const orGenRate = 0.20 * baseComm;
+    // Agency Builder (Pola Rekrut 8 Generasi x Tingkat Realisasi Tim)
+    function calcAgencyMonthly(yearIdx, rekrut, alpPerPerson, realPct) {
+      const c = state.baseCommission;
+      const real = realPct / 100;
+      const orUnitRate = 0.55 * c;
+      const orGenRate = 0.20 * c;
       const unitOmset = rekrut * alpPerPerson;
 
-      // Personal commission paid for 24 months (Years 1 & 2)
-      const personalComm = yearIdx <= 2 ? (alpPerPerson * baseComm) / 12 : 0;
+      const personalComm = yearIdx <= 2 ? (c * alpPerPerson) / 12 : 0;
+      const orUnit1Yr = (orUnitRate * unitOmset) / 12;
+      const orUnit = (yearIdx === 1 ? orUnit1Yr : orUnit1Yr * 2) * real;
 
-      // OR Unit (current year + previous year starting Year 2)
-      const orUnitCurr = ((unitOmset * orUnitRate) / 12) * real;
-      const orUnitPrev = yearIdx >= 2 ? ((unitOmset * orUnitRate) / 12) * real : 0;
+      const bpCurr = bpGen1to8(yearIdx - 1, rekrut);
+      const bpPrev = bpGen1to8(yearIdx - 2, rekrut);
+      const orGen = ((bpCurr + bpPrev) * unitOmset * orGenRate / 12) * real;
 
-      // OR Generation 1-8 (current year + previous year starting Year 3)
-      const bpCurr = bpGen1to8(rekrut, yearIdx - 1);
-      const bpPrev = bpGen1to8(rekrut, yearIdx - 2);
-      const orGenCurr = ((bpCurr * unitOmset * orGenRate) / 12) * real;
-      const orGenPrev = ((bpPrev * unitOmset * orGenRate) / 12) * real;
-
-      return personalComm + orUnitCurr + orUnitPrev + orGenCurr + orGenPrev;
+      return personalComm + orUnit + orGen;
     }
 
     function setCareerSubMode(mode) {
       state.careerSubMode = mode;
-      const isYoung = mode === 'young';
-      document.getElementById('career-young').classList.toggle('hidden', !isYoung);
-      document.getElementById('career-senior').classList.toggle('hidden', isYoung);
-      document.getElementById('career-btn-young').className = isYoung
+      const isY = mode === 'young';
+      document.getElementById('career-young').classList.toggle('hidden', !isY);
+      document.getElementById('career-senior').classList.toggle('hidden', isY);
+      document.getElementById('career-btn-young').className = isY
         ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-textPrimary text-base transition-all'
         : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-textMuted hover:text-textPrimary transition-all';
-      document.getElementById('career-btn-senior').className = !isYoung
+      document.getElementById('career-btn-senior').className = !isY
         ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-textPrimary text-base transition-all'
         : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-textMuted hover:text-textPrimary transition-all';
 
-      if (isYoung) calcCareerYoung();
+      if (isY) calcCareerYoung();
       else calcCareerSenior();
+    }
+
+    function setYoungStep(step) {
+      state.youngStep = step;
+      document.getElementById('career-young-step1').classList.toggle('hidden', step !== 1);
+      document.getElementById('career-young-step2').classList.toggle('hidden', step !== 2);
+      document.getElementById('ystep-btn-1').className = step === 1
+        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
+        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
+      document.getElementById('ystep-btn-2').className = step === 2
+        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
+        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
+      if (step === 2) calcCareerYoung();
+    }
+
+    function setYoungPath(path) {
+      state.youngPath = path;
+      const isP = path === 'personal';
+      document.getElementById('ypath-personal').className = isP
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
+      document.getElementById('ypath-agency').className = !isP
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
+
+      document.getElementById('y-personal-controls').classList.toggle('hidden', !isP);
+      document.getElementById('y-agency-controls').classList.toggle('hidden', isP);
+      document.getElementById('y-formula-personal').classList.toggle('hidden', !isP);
+      document.getElementById('y-formula-agency').classList.toggle('hidden', isP);
+      calcCareerYoung();
+    }
+
+    function setSeniorStep(step) {
+      state.seniorStep = step;
+      document.getElementById('career-senior-step1').classList.toggle('hidden', step !== 1);
+      document.getElementById('career-senior-step2').classList.toggle('hidden', step !== 2);
+      document.getElementById('sstep-btn-1').className = step === 1
+        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
+        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
+      document.getElementById('sstep-btn-2').className = step === 2
+        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
+        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
+      if (step === 2) calcCareerSenior();
+    }
+
+    function setSeniorPath(path) {
+      state.seniorPath = path;
+      const isP = path === 'personal';
+      document.getElementById('spath-personal').className = isP
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
+      document.getElementById('spath-agency').className = !isP
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
+
+      document.getElementById('s-personal-controls').classList.toggle('hidden', !isP);
+      document.getElementById('s-agency-controls').classList.toggle('hidden', isP);
+      document.getElementById('s-formula-personal').classList.toggle('hidden', !isP);
+      document.getElementById('s-formula-agency').classList.toggle('hidden', isP);
+      calcCareerSenior();
     }
 
     function setBaseCommission(rate) {
@@ -2838,92 +2906,66 @@
           : 'px-3 py-1 rounded-md text-xs font-bold text-textMuted hover:text-textPrimary transition-all';
       });
 
-      const fBase = document.getElementById('f-base-comm');
-      const fUnit = document.getElementById('f-or-unit');
-      const fGen = document.getElementById('f-or-gen');
-      if (fBase) fBase.textContent = (rate * 100).toFixed(2).replace('.', ',') + '%';
-      if (fUnit) fUnit.textContent = (rate * 0.55 * 100).toFixed(2).replace('.', ',') + '%';
-      if (fGen) fGen.textContent = (rate * 0.20 * 100).toFixed(2).replace('.', ',') + '%';
+      const baseStr = (rate * 100).toFixed(2).replace('.', ',') + '%';
+      const unitStr = (0.55 * rate * 100).toFixed(2).replace('.', ',') + '%';
+      const genStr = (0.20 * rate * 100).toFixed(2).replace('.', ',') + '%';
 
-      if (state.careerSubMode === 'young') calcCareerYoung();
-      else calcCareerSenior();
+      document.querySelectorAll('.f-base-comm').forEach(el => el.textContent = baseStr);
+      document.querySelectorAll('.f-or-unit').forEach(el => el.textContent = unitStr);
+      document.querySelectorAll('.f-or-gen').forEach(el => el.textContent = genStr);
+
+      calcCareerYoung();
+      calcCareerSenior();
+    }
+
+    function toggleFormulaAccordion(which) {
+      const bodyId = which === 'senior' ? 's-formula-body' : 'formula-body';
+      const chevId = which === 'senior' ? 's-formula-chevron' : 'formula-chevron';
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevId);
+      if (!body || !chev) return;
+      const isHidden = body.classList.toggle('hidden');
+      chev.textContent = isHidden ? '+' : '−';
     }
 
     // =========================================================================
-    // CAREER FASE 20-34 (INCOME GAP)
+    // FASE 20-34 INPUTS & CALCULATIONS
     // =========================================================================
-    function setYoungStep(step) {
-      state.youngStep = step;
-      document.getElementById('career-young-step1').classList.toggle('hidden', step !== 1);
-      document.getElementById('career-young-step2').classList.toggle('hidden', step !== 2);
-      document.getElementById('ystep-btn-1').className = step === 1
-        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
-        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
-      document.getElementById('ystep-btn-2').className = step === 2
-        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
-        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
-      if (step === 2) calcCareerYoung();
-    }
-
-    function setYoungPath(path) {
-      state.youngPath = path;
-      const isPers = path === 'personal';
-      document.getElementById('y-personal-controls').classList.toggle('hidden', !isPers);
-      document.getElementById('y-agency-controls').classList.toggle('hidden', isPers);
-      document.getElementById('ypath-personal').className = isPers
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
-      document.getElementById('ypath-agency').className = !isPers
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
-      calcCareerYoung();
-    }
-
-    function onCareerYoungAgeChange(val) {
-      document.getElementById('input-participant-age').value = val;
-      onParticipantAgeChange();
-    }
-
-    function onYoungSalarySlider(val) {
-      state.youngSalaryNow = parseFloat(val) || 0;
-      document.getElementById('y-salary-now-input').value = formatThousands(state.youngSalaryNow);
-      calcCareerYoung();
-    }
-
     function onYoungSalaryText(val) {
       const num = parseDigits(val);
       state.youngSalaryNow = num;
-      const sl = document.getElementById('y-salary-now');
-      sl.max = num > 500000000 ? Math.ceil(num / 100000000) * 100000000 : 500000000;
-      sl.value = Math.max(3000000, num);
+      const s = document.getElementById('y-salary-now');
+      if (num > parseInt(s.max, 10)) s.max = num;
+      s.value = Math.max(3000000, num);
       calcCareerYoung();
     }
 
-    function onYoungIncomeTargetSlider(val) {
-      state.youngIncomeTarget = parseFloat(val) || 0;
-      document.getElementById('y-income-target-input').value = formatThousands(state.youngIncomeTarget);
+    function onYoungSalarySlider(val) {
+      const num = parseInt(val, 10) || 0;
+      state.youngSalaryNow = num;
+      document.getElementById('y-salary-now-input').value = formatThousands(num);
       calcCareerYoung();
     }
 
     function onYoungIncomeTargetText(val) {
       const num = parseDigits(val);
       state.youngIncomeTarget = num;
-      const sl = document.getElementById('y-income-target');
-      sl.max = num > 500000000 ? Math.ceil(num / 100000000) * 100000000 : 500000000;
-      sl.value = Math.max(15000000, num);
+      const s = document.getElementById('y-income-target');
+      if (num > parseInt(s.max, 10)) s.max = num;
+      s.value = Math.max(15000000, num);
+      calcCareerYoung();
+    }
+
+    function onYoungIncomeTargetSlider(val) {
+      const num = parseInt(val, 10) || 0;
+      state.youngIncomeTarget = num;
+      document.getElementById('y-income-target-input').value = formatThousands(num);
       calcCareerYoung();
     }
 
     function onYoungNeedInput(key, el) {
       state.youngNeeds[key] = parseDigits(el.value);
       calcCareerYoung();
-    }
-
-    function toggleFormulaAccordion() {
-      const body = document.getElementById('formula-body');
-      const chev = document.getElementById('formula-chevron');
-      const hidden = body.classList.toggle('hidden');
-      chev.textContent = hidden ? '+' : '−';
     }
 
     function calcCareerYoung() {
@@ -2933,255 +2975,214 @@
         ageTarget = Math.min(80, ageNow + 1);
         document.getElementById('y-age-target').value = ageTarget;
       }
-      const yearsLeft = Math.max(1, ageTarget - ageNow);
       const salaryNow = Math.max(1, state.youngSalaryNow);
       const targetIncome = Math.max(1, state.youngIncomeTarget);
-      const raiseRate = (parseFloat(document.getElementById('y-raise').value) || 7) / 100;
+      const raisePct = parseFloat(document.getElementById('y-raise').value) || 7;
+
+      const yearsLeft = Math.max(1, ageTarget - ageNow);
+      const projSalary = salaryNow * Math.pow(1 + raisePct / 100, yearsLeft);
+      const gap = Math.max(0, targetIncome - projSalary);
+      const reqRaise = targetIncome > salaryNow
+        ? (Math.pow(targetIncome / salaryNow, 1 / yearsLeft) - 1) * 100
+        : 0;
 
       document.getElementById('y-age-now-val').textContent = ageNow;
       document.getElementById('y-age-target-val').textContent = ageTarget;
       document.getElementById('y-label-age-target').textContent = ageTarget;
-      document.getElementById('y-raise-val').textContent = (raiseRate * 100).toFixed(1).replace('.', ',') + '% / thn';
-
-      const projSalary = salaryNow * Math.pow(1 + raiseRate, yearsLeft);
-      const gap = Math.max(0, targetIncome - projSalary);
-      const reqRaise = (Math.pow(targetIncome / salaryNow, 1 / yearsLeft) - 1) * 100;
+      document.getElementById('y-raise-val').textContent = raisePct.toFixed(1).replace('.', ',') + '% / thn';
 
       document.getElementById('y-out-years').textContent = yearsLeft + ' Thn';
       document.getElementById('y-out-proj').textContent = formatRpCompact(projSalary);
-      document.getElementById('y-out-gap').textContent = gap > 0 ? '-' + formatRpCompact(gap) : 'Tercapai ✓';
-      document.getElementById('y-out-req-raise').textContent = Math.max(0, reqRaise).toFixed(1).replace('.', ',') + '% / thn';
+      document.getElementById('y-out-gap').textContent = gap > 0 ? '-' + formatRpCompact(gap) : 'Tercapai';
+      document.getElementById('y-out-req-raise').textContent = reqRaise.toFixed(1).replace('.', ',') + '% / thn';
 
-      // Additional Needs (Menikah, Traveling, Kendaraan, Beli Rumah)
+      // Additional Needs Calculations
       const wedYears = parseInt(document.getElementById('yn-wed-years').value, 10) || 3;
-      const wedInf = (parseFloat(document.getElementById('yn-wed-inf').value) || 0) / 100;
+      const wedInf = (parseFloat(document.getElementById('yn-wed-inf').value) || 5) / 100;
       const wedFV = state.youngNeeds.wedCost * Math.pow(1 + wedInf, wedYears);
       const wedMonthly = wedFV / (wedYears * 12);
 
-      const travelMonthly = (state.youngNeeds.travelYear || 0) / 12;
-      const vehicleMonthly = state.youngNeeds.vehicleMonthly || 0;
+      const travelMonthly = state.youngNeeds.travelYear / 12;
+      const vehicleMonthly = state.youngNeeds.vehicleMonthly;
+      const parentSupport = state.youngNeeds.parentSupport;
 
-      const housePrice = state.youngNeeds.housePrice || 0;
-      const dpPct = (parseFloat(document.getElementById('yn-house-dp-pct').value) || 20) / 100;
-      const kprTenor = Math.max(1, parseInt(document.getElementById('yn-house-tenor').value, 10) || 15);
-      const kprRate = (parseFloat(document.getElementById('yn-house-rate').value) || 8) / 100;
-      const dpSavePct = (parseFloat(document.getElementById('yn-dp-save-pct').value) || 25) / 100;
+      const houseDpPct = parseFloat(document.getElementById('yn-house-dp-pct').value) || 20;
+      const houseTenor = parseInt(document.getElementById('yn-house-tenor').value, 10) || 15;
+      const houseRate = parseFloat(document.getElementById('yn-house-rate').value) || 8;
+      const dpSavePct = parseInt(document.getElementById('yn-dp-save-pct').value, 10) || 25;
 
-      const dpAmount = housePrice * dpPct;
-      const dpSaveMonthly = salaryNow * dpSavePct;
-      const dpYears = dpSaveMonthly > 0 ? (dpAmount / dpSaveMonthly) / 12 : 0;
+      const dpAmount = state.youngNeeds.housePrice * (houseDpPct / 100);
+      const loanPrincipal = Math.max(0, state.youngNeeds.housePrice - dpAmount);
+      const dpSaveMonthly = salaryNow * (dpSavePct / 100);
+      const dpYears = dpSaveMonthly > 0 ? (dpAmount / dpSaveMonthly) / 12 : Infinity;
+      const kprMonthly = calcLoanPMT(loanPrincipal, houseRate, houseTenor);
 
-      const loanPrincipal = Math.max(0, housePrice - dpAmount);
-      const monthlyRate = kprRate / 12;
-      const totalMonths = kprTenor * 12;
-      let kprMonthly = 0;
-      if (loanPrincipal > 0) {
-        if (monthlyRate <= 0) {
-          kprMonthly = loanPrincipal / totalMonths;
-        } else {
-          const pow = Math.pow(1 + monthlyRate, totalMonths);
-          kprMonthly = loanPrincipal * (monthlyRate * pow) / (pow - 1);
-        }
-      }
-
-      const totalNeedsMonthly = wedMonthly + travelMonthly + vehicleMonthly + kprMonthly;
-      const idealIncomeMonthly = totalNeedsMonthly / 0.6;
-      const needsGap = Math.max(0, idealIncomeMonthly - salaryNow);
+      const totalNeedsMonthly = wedMonthly + travelMonthly + vehicleMonthly + parentSupport + kprMonthly;
+      const idealIncome = totalNeedsMonthly / 0.6; // 60% milestone & cicilan, 40% biaya hidup pokok
+      const needsGap = Math.max(0, idealIncome - salaryNow);
 
       document.getElementById('yn-wed-years-val').textContent = wedYears;
       document.getElementById('yn-out-wed-fv').textContent = formatRpCompact(wedFV);
       document.getElementById('yn-out-wed-monthly').textContent = formatRpCompact(wedMonthly) + '/bln';
       document.getElementById('yn-out-travel-monthly').textContent = formatRpCompact(travelMonthly) + '/bln';
-      document.getElementById('yn-dp-save-pct-val').textContent = Math.round(dpSavePct * 100) + '%';
+
+      document.getElementById('yn-dp-save-pct-val').textContent = dpSavePct + '%';
       document.getElementById('yn-out-dp-save-rp').textContent = formatRpCompact(dpSaveMonthly) + '/bln';
       document.getElementById('yn-out-dp-amount').textContent = formatRpCompact(dpAmount);
-      document.getElementById('yn-out-dp-time').textContent = dpYears < 1 ? `${Math.ceil(dpYears * 12)} Bulan` : `${dpYears.toFixed(1).replace('.', ',')} Tahun`;
+      document.getElementById('yn-out-dp-time').textContent = isFinite(dpYears) ? dpYears.toFixed(1).replace('.', ',') + ' Tahun' : '—';
       document.getElementById('yn-out-kpr-monthly').textContent = formatRpCompact(kprMonthly) + '/bln';
-      document.getElementById('yn-out-total-needs').textContent = formatRpCompact(totalNeedsMonthly);
-      document.getElementById('yn-out-ideal-income').textContent = formatRpCompact(idealIncomeMonthly) + ' / bln';
-      document.getElementById('yn-out-needs-gap').textContent = needsGap > 0 ? '-' + formatRpCompact(needsGap) + ' / bln' : 'Tercapai ✓';
 
-      // Step 2: Business Simulation (5-year horizon or up to yearsLeft, capped at 6 yrs for clarity)
-      const persAlp = parseFloat(document.getElementById('y-pers-alp').value) || 300000000;
+      document.getElementById('yn-out-total-needs').textContent = formatRpCompact(totalNeedsMonthly);
+      document.getElementById('yn-out-ideal-income').textContent = formatRpCompact(idealIncome) + ' / bln';
+      document.getElementById('yn-out-needs-gap').textContent = needsGap > 0 ? '-' + formatRpCompact(needsGap) + ' / bln' : 'Cukup';
+
+      // Step 2: Simulasi Berbisnis Chart
+      const persAlp = parseInt(document.getElementById('y-pers-alp').value, 10) || 300000000;
       const rekrut = parseInt(document.getElementById('y-rekrut').value, 10) || 3;
-      const alp = parseFloat(document.getElementById('y-alp').value) || 300000000;
-      const real = parseInt(document.getElementById('y-real').value, 10) || 30;
+      const alpUnit = parseInt(document.getElementById('y-alp').value, 10) || 300000000;
+      const realPct = parseInt(document.getElementById('y-real').value, 10) || 30;
 
       document.getElementById('y-pers-alp-val').textContent = formatRpCompact(persAlp);
       document.getElementById('y-rekrut-val').textContent = rekrut;
-      document.getElementById('y-alp-val').textContent = formatRpCompact(alp);
-      document.getElementById('y-real-val').textContent = real;
+      document.getElementById('y-alp-val').textContent = formatRpCompact(alpUnit);
+      document.getElementById('y-real-val').textContent = realPct;
 
-      const horizon = Math.max(5, Math.min(yearsLeft, 6));
+      const horizon = Math.min(10, Math.max(5, yearsLeft));
       const labels = [];
       const empData = [];
       const bizData = [];
       const targetLine = [];
       let hitYear = null;
 
-      for (let y = 1; y <= horizon; y++) {
-        labels.push(`Thn ${y} (${ageNow + y} thn)`);
-        empData.push(Math.round(salaryNow * Math.pow(1 + raiseRate, y)));
+      for (let yr = 1; yr <= horizon; yr++) {
+        labels.push(`Thn ${yr} (${ageNow + yr}th)`);
+        empData.push(Math.round(salaryNow * Math.pow(1 + raisePct / 100, yr)));
         const bizInc = state.youngPath === 'personal'
-          ? calcPersonalSalesMonthly(persAlp, y, state.baseCommission)
-          : calcAgencyMonthly(rekrut, alp, real, y, state.baseCommission);
+          ? calcPersonalSalesMonthly(yr, persAlp)
+          : calcAgencyMonthly(yr, rekrut, alpUnit, realPct);
         bizData.push(Math.round(bizInc));
         targetLine.push(targetIncome);
-        if (hitYear === null && bizInc >= targetIncome) hitYear = y;
+        if (hitYear === null && bizInc >= targetIncome) hitYear = yr;
       }
 
       const mText = document.getElementById('y-milestone-text');
       if (hitYear !== null) {
-        mText.textContent = `Target ${formatRpCompact(targetIncome)}/bln tercapai di Tahun ke-${hitYear} (Usia ${ageNow + hitYear} thn) — jauh lebih cepat dari target usia ${ageTarget} thn!`;
+        mText.textContent = `Target ${formatRpCompact(targetIncome)}/bln tercapai di Tahun ke-${hitYear} (Usia ${ageNow + hitYear} thn) — lebih cepat ${Math.max(0, yearsLeft - hitYear)} tahun dari target usia mapan!`;
       } else {
-        mText.textContent = `Di Tahun ke-${horizon}, proyeksi income mencapai ${formatRpCompact(bizData[bizData.length - 1])}/bln. Naikkan ALP atau jumlah rekrut untuk menembus target lebih cepat.`;
+        mText.textContent = `Pada Tahun ke-${horizon}, proyeksi income mencapai ${formatRpCompact(bizData[bizData.length - 1])}/bln. Tingkatkan target ALP atau coba jalur Agency Builder.`;
       }
 
-      const canvas = document.getElementById('chart-career-young');
-      if (!canvas || state.youngStep !== 2) return;
-      if (chartYoung) chartYoung.destroy();
-      chartYoung = new Chart(canvas.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: state.youngPath === 'personal' ? 'Personal Sales / Bln' : 'Agency Builder / Bln',
-              data: bizData,
-              borderColor: '#10B981',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
-              borderWidth: 3,
-              tension: 0.3,
-              fill: true,
-              pointRadius: 4
-            },
-            {
-              label: 'Jalur Karyawan / Bln',
-              data: empData,
-              borderColor: '#A1A1AA',
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: 3
-            },
-            {
-              label: 'Target Mapan',
-              data: targetLine,
-              borderColor: '#F59E0B',
-              borderDash: [6, 4],
-              borderWidth: 2,
-              pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#D4D4D8', font: { size: 11 } } },
-            tooltip: {
-              callbacks: { label: ctx => `${ctx.dataset.label}: ${formatRpCompact(ctx.parsed.y)}` }
-            }
+      const ctx = document.getElementById('chart-career-young');
+      if (ctx) {
+        if (chartYoung) chartYoung.destroy();
+        chartYoung = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: state.youngPath === 'personal' ? 'Personal Sales / bln' : 'Agency Builder / bln',
+                data: bizData,
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16,185,129,0.12)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: 'Jalur Karyawan / bln',
+                data: empData,
+                borderColor: '#A1A1AA',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                fill: false,
+                tension: 0.2
+              },
+              {
+                label: 'Target Income Mapan',
+                data: targetLine,
+                borderColor: '#F59E0B',
+                borderWidth: 1.5,
+                pointRadius: 0,
+                fill: false
+              }
+            ]
           },
-          scales: {
-            x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F1F' } },
-            y: {
-              ticks: { color: '#A1A1AA', font: { size: 10 }, callback: v => formatRpCompact(v) },
-              grid: { color: '#1F1F1F' }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#D4D4D8', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label}: ${formatRpCompact(c.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F1F' } },
+              y: {
+                ticks: { color: '#A1A1AA', font: { size: 10 }, callback: v => formatRpCompact(v) },
+                grid: { color: '#1F1F1F' }
+              }
             }
           }
-        }
-      });
+        });
+      }
     }
 
     // =========================================================================
-    // CAREER FASE 35-55 (SENIOR / TIME CRUNCH) & EXPORT PDF
+    // FASE 35-55 INPUTS & CALCULATIONS
     // =========================================================================
-    function setSeniorStep(step) {
-      state.seniorStep = step;
-      document.getElementById('career-senior-step1').classList.toggle('hidden', step !== 1);
-      document.getElementById('career-senior-step2').classList.toggle('hidden', step !== 2);
-      document.getElementById('sstep-btn-1').className = step === 1
-        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
-        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
-      document.getElementById('sstep-btn-2').className = step === 2
-        ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
-        : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
-      if (step === 2) calcCareerSenior();
-    }
-
-    function setSeniorPath(path) {
-      state.seniorPath = path;
-      const isPers = path === 'personal';
-      document.getElementById('s-personal-controls').classList.toggle('hidden', !isPers);
-      document.getElementById('s-agency-controls').classList.toggle('hidden', isPers);
-      document.getElementById('spath-personal').className = isPers
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
-      document.getElementById('spath-agency').className = !isPers
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted';
-      calcCareerSenior();
-    }
-
-    function onCareerSeniorAgeChange(val) {
-      document.getElementById('input-participant-age').value = val;
-      onParticipantAgeChange();
-    }
-
-    function onSeniorRetTargetSlider(val) {
-      state.seniorRetTarget = parseFloat(val) || 0;
-      document.getElementById('s-ret-target-input').value = formatThousands(state.seniorRetTarget);
-      calcCareerSenior();
-    }
     function onSeniorRetTargetText(val) {
       const num = parseDigits(val);
       state.seniorRetTarget = num;
-      const sl = document.getElementById('s-ret-target');
-      sl.max = num > 15000000000 ? Math.ceil(num / 5000000000) * 5000000000 : 15000000000;
-      sl.value = num;
+      const s = document.getElementById('s-ret-target');
+      if (num > parseInt(s.max, 10)) s.max = num;
+      s.value = num;
       calcCareerSenior();
     }
-
-    function onSeniorEduTargetSlider(val) {
-      state.seniorEduTarget = parseFloat(val) || 0;
-      document.getElementById('s-edu-target-input').value = formatThousands(state.seniorEduTarget);
+    function onSeniorRetTargetSlider(val) {
+      state.seniorRetTarget = parseInt(val, 10) || 0;
+      document.getElementById('s-ret-target-input').value = formatThousands(state.seniorRetTarget);
       calcCareerSenior();
     }
     function onSeniorEduTargetText(val) {
       const num = parseDigits(val);
       state.seniorEduTarget = num;
-      const sl = document.getElementById('s-edu-target');
-      sl.max = num > 5000000000 ? Math.ceil(num / 1000000000) * 1000000000 : 5000000000;
-      sl.value = num;
+      const s = document.getElementById('s-edu-target');
+      if (num > parseInt(s.max, 10)) s.max = num;
+      s.value = num;
       calcCareerSenior();
     }
-
-    function onSeniorSaveNowSlider(val) {
-      state.seniorSaveNow = parseFloat(val) || 0;
-      document.getElementById('s-save-now-input').value = formatThousands(state.seniorSaveNow);
+    function onSeniorEduTargetSlider(val) {
+      state.seniorEduTarget = parseInt(val, 10) || 0;
+      document.getElementById('s-edu-target-input').value = formatThousands(state.seniorEduTarget);
       calcCareerSenior();
     }
     function onSeniorSaveNowText(val) {
       const num = parseDigits(val);
       state.seniorSaveNow = num;
-      const sl = document.getElementById('s-save-now');
-      sl.max = num > 100000000 ? Math.ceil(num / 50000000) * 50000000 : 100000000;
-      sl.value = Math.max(300000, num);
+      const s = document.getElementById('s-save-now');
+      if (num > parseInt(s.max, 10)) s.max = num;
+      s.value = Math.max(300000, num);
       calcCareerSenior();
     }
-
-    function onSeniorReturnSlider(val) {
-      state.seniorReturnRate = parseFloat(val) || 0;
-      document.getElementById('s-return-input').value = state.seniorReturnRate;
+    function onSeniorSaveNowSlider(val) {
+      state.seniorSaveNow = parseInt(val, 10) || 300000;
+      document.getElementById('s-save-now-input').value = formatThousands(state.seniorSaveNow);
       calcCareerSenior();
     }
     function onSeniorReturnText(val) {
-      const num = Math.max(0, Math.min(100, parseFloat(val) || 0));
-      state.seniorReturnRate = num;
-      const sl = document.getElementById('s-return');
-      sl.max = num > 25 ? Math.ceil(num / 10) * 10 : 25;
-      sl.value = num;
+      state.seniorReturnRate = Math.max(0, parseFloat(val) || 0);
+      const s = document.getElementById('s-return');
+      s.value = Math.min(25, state.seniorReturnRate);
+      calcCareerSenior();
+    }
+    function onSeniorReturnSlider(val) {
+      state.seniorReturnRate = parseFloat(val) || 0;
+      document.getElementById('s-return-input').value = state.seniorReturnRate;
       calcCareerSenior();
     }
 
@@ -3193,173 +3194,147 @@
         document.getElementById('s-age-target').value = ageTarget;
       }
       const yearsLeft = Math.max(1, ageTarget - ageNow);
-      const totalTarget = (state.seniorRetTarget || 0) + (state.seniorEduTarget || 0);
-      const saveNow = state.seniorSaveNow || 0;
-      const rate = state.seniorReturnRate || 0;
+      const totalTarget = state.seniorRetTarget + state.seniorEduTarget;
+      const projSaved = calcFVSeries(state.seniorSaveNow, state.seniorReturnRate, yearsLeft * 12);
+      const shortfall = Math.max(0, totalTarget - projSaved);
+      const monthlyDeficit = shortfall > 0 ? calcPMT(shortfall, state.seniorReturnRate, yearsLeft) : 0;
 
       document.getElementById('s-age-now-val').textContent = ageNow;
       document.getElementById('s-age-target-val').textContent = ageTarget;
 
-      const projFV = calcFVMonthly(saveNow, rate, yearsLeft * 12);
-      const shortfall = Math.max(0, totalTarget - projFV);
-      const reqPmt = calcPMT(totalTarget, rate, yearsLeft);
-      const deficitMonthly = Math.max(0, reqPmt - saveNow);
-
       document.getElementById('s-out-total-target').textContent = formatRpCompact(totalTarget);
-      document.getElementById('s-out-proj').textContent = formatRpCompact(projFV);
-      document.getElementById('s-out-shortfall').textContent = shortfall > 0 ? '-' + formatRpCompact(shortfall) : 'Tercapai ✓';
-      document.getElementById('s-out-deficit').textContent = deficitMonthly > 0 ? formatRpCompact(deficitMonthly) : 'Rp 0';
+      document.getElementById('s-out-proj').textContent = formatRpCompact(projSaved);
+      document.getElementById('s-out-shortfall').textContent = shortfall > 0 ? '-' + formatRpCompact(shortfall) : 'Rp 0 (Aman)';
+      document.getElementById('s-out-deficit').textContent = formatRpCompact(monthlyDeficit) + '/bln';
 
-      // Step 2: Business Simulation to cover monthly deficit
-      const persAlp = parseFloat(document.getElementById('s-pers-alp').value) || 1000000000;
+      // Step 2: Solusi Cashflow Tambahan
+      const persAlp = parseInt(document.getElementById('s-pers-alp').value, 10) || 1000000000;
       const rekrut = parseInt(document.getElementById('s-rekrut').value, 10) || 2;
-      const alp = parseFloat(document.getElementById('s-alp').value) || 300000000;
-      const real = parseInt(document.getElementById('s-real').value, 10) || 30;
+      const alpUnit = parseInt(document.getElementById('s-alp').value, 10) || 300000000;
+      const realPct = parseInt(document.getElementById('s-real').value, 10) || 30;
 
       document.getElementById('s-pers-alp-val').textContent = formatRpCompact(persAlp);
       document.getElementById('s-rekrut-val').textContent = rekrut;
-      document.getElementById('s-alp-val').textContent = formatRpCompact(alp);
-      document.getElementById('s-real-val').textContent = real;
+      document.getElementById('s-alp-val').textContent = formatRpCompact(alpUnit);
+      document.getElementById('s-real-val').textContent = realPct;
 
-      const horizon = Math.max(5, Math.min(yearsLeft, 6));
+      const horizon = Math.min(10, Math.max(5, yearsLeft));
       const labels = [];
       const bizData = [];
       const deficitLine = [];
       let hitYear = null;
 
-      for (let y = 1; y <= horizon; y++) {
-        labels.push(`Thn ${y} (${ageNow + y} thn)`);
+      for (let yr = 1; yr <= horizon; yr++) {
+        labels.push(`Thn ${yr} (${ageNow + yr}th)`);
         const bizInc = state.seniorPath === 'personal'
-          ? calcPersonalSalesMonthly(persAlp, y, state.baseCommission)
-          : calcAgencyMonthly(rekrut, alp, real, y, state.baseCommission);
+          ? calcPersonalSalesMonthly(yr, persAlp)
+          : calcAgencyMonthly(yr, rekrut, alpUnit, realPct);
         bizData.push(Math.round(bizInc));
-        deficitLine.push(Math.round(deficitMonthly));
-        if (hitYear === null && bizInc >= deficitMonthly) hitYear = y;
+        deficitLine.push(Math.round(monthlyDeficit));
+        if (hitYear === null && monthlyDeficit > 0 && bizInc >= monthlyDeficit) hitYear = yr;
       }
 
       const mText = document.getElementById('s-milestone-text');
-      if (deficitMonthly <= 0) {
-        mText.textContent = 'Tabungan Anda saat ini sudah mencukupi target. Extra cashflow dari bisnis menjadi surplus aset pensiun.';
+      if (monthlyDeficit <= 0) {
+        mText.textContent = 'Selamat! Tabungan saat ini sudah mencukupi target gabungan. Extra cashflow bisnis bisa mempercepat pensiun dini.';
       } else if (hitYear !== null) {
-        mText.textContent = `Defisit ${formatRpCompact(deficitMonthly)}/bln tertutup penuh di Tahun ke-${hitYear} (Usia ${ageNow + hitYear} thn)!`;
+        mText.textContent = `Defisit nabung ${formatRpCompact(monthlyDeficit)}/bln tertutup penuh di Tahun ke-${hitYear} (Usia ${ageNow + hitYear} thn)!`;
       } else {
-        mText.textContent = `Di Tahun ke-${horizon}, extra cashflow mencapai ${formatRpCompact(bizData[bizData.length - 1])}/bln dari kebutuhan defisit ${formatRpCompact(deficitMonthly)}/bln.`;
+        mText.textContent = `Pada Tahun ke-${horizon}, extra cashflow mencapai ${formatRpCompact(bizData[bizData.length - 1])}/bln (defisit: ${formatRpCompact(monthlyDeficit)}/bln).`;
       }
 
-      const canvas = document.getElementById('chart-career-senior');
-      if (!canvas || state.seniorStep !== 2) return;
-      if (chartSenior) chartSenior.destroy();
-      chartSenior = new Chart(canvas.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: state.seniorPath === 'personal' ? 'Extra Cashflow (Personal Sales)' : 'Extra Cashflow (Agency Builder)',
-              data: bizData,
-              borderColor: '#10B981',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
-              borderWidth: 3,
-              tension: 0.3,
-              fill: true,
-              pointRadius: 4
-            },
-            {
-              label: 'Defisit Nabung / Bln',
-              data: deficitLine,
-              borderColor: '#FB923C',
-              borderDash: [6, 4],
-              borderWidth: 2,
-              pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#D4D4D8', font: { size: 11 } } },
-            tooltip: {
-              callbacks: { label: ctx => `${ctx.dataset.label}: ${formatRpCompact(ctx.parsed.y)}` }
-            }
+      const ctx = document.getElementById('chart-career-senior');
+      if (ctx) {
+        if (chartSenior) chartSenior.destroy();
+        chartSenior = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: state.seniorPath === 'personal' ? 'Extra Cashflow Personal Sales / bln' : 'Extra Cashflow Agency Builder / bln',
+                data: bizData,
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16,185,129,0.12)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: 'Defisit Nabung / Bln yang Harus Ditutup',
+                data: deficitLine,
+                borderColor: '#FB923C',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
           },
-          scales: {
-            x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F1F' } },
-            y: {
-              ticks: { color: '#A1A1AA', font: { size: 10 }, callback: v => formatRpCompact(v) },
-              grid: { color: '#1F1F1F' }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#D4D4D8', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label}: ${formatRpCompact(c.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F1F' } },
+              y: {
+                ticks: { color: '#A1A1AA', font: { size: 10 }, callback: v => formatRpCompact(v) },
+                grid: { color: '#1F1F1F' }
+              }
             }
           }
-        }
-      });
+        });
+      }
     }
 
+    // =========================================================================
+    // PRINT / PDF EXPORT
+    // =========================================================================
     function exportPDF() {
-      const dateEl = document.getElementById('print-date');
-      if (dateEl) {
-        const now = new Date();
-        dateEl.textContent = 'Tanggal: ' + now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const dEl = document.getElementById('print-date');
+      if (dEl) {
+        dEl.textContent = 'Tanggal: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
       }
       updateParticipant();
       window.print();
     }
 
     // =========================================================================
-    // SUPABASE AUTHENTICATION (OPSI B: HYBRID AUTO-MATCH + REVIEW MANUAL)
+    // SUPABASE AUTHENTICATION (OPSI B: HYBRID AUTO-MATCH + MANUAL REVIEW)
     // =========================================================================
     const SUPABASE_URL = 'https://raoywjxsdcqjqyjyhoku.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_UUaGN5IX15eptcjXRk1fUQ_wXm8d1Ar';
-
     let supabaseClient = null;
 
-    function isSupabaseConfigured() {
-      return (
-        SUPABASE_URL &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_URL.startsWith('https://') &&
-        !SUPABASE_URL.includes('MASUKKAN_') &&
-        !SUPABASE_ANON_KEY.includes('MASUKKAN_')
-      );
-    }
-
-    function showAuthGate(show) {
-      const gate = document.getElementById('auth-gate');
-      if (gate) gate.classList.toggle('hidden', !show);
-    }
-
-    function showLogoutBtn(show) {
-      const btn = document.getElementById('btn-logout');
-      if (!btn) return;
-      btn.classList.toggle('hidden', !show);
-      btn.classList.toggle('flex', show);
-    }
-
-    function setAuthMessage(type, msg) {
+    function showAuthFeedback(type, msg) {
       const errBox = document.getElementById('auth-error');
       const okBox = document.getElementById('auth-success');
-      if (errBox) {
-        errBox.classList.toggle('hidden', type !== 'error' || !msg);
-        if (type === 'error') errBox.textContent = msg || '';
-      }
-      if (okBox) {
-        okBox.classList.toggle('hidden', type !== 'success' || !msg);
-        if (type === 'success') okBox.textContent = msg || '';
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+      if (!msg) return;
+      if (type === 'error') {
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      } else {
+        okBox.textContent = msg;
+        okBox.classList.remove('hidden');
       }
     }
 
     function switchAuthView(view) {
-      setAuthMessage(null, '');
-      const views = {
-        login: 'auth-form-login',
-        register: 'auth-form-register',
-        forgot: 'auth-form-forgot',
-        reset: 'auth-form-reset',
-        pending: 'auth-view-pending'
-      };
-      Object.keys(views).forEach(k => {
-        const el = document.getElementById(views[k]);
-        if (el) el.classList.toggle('hidden', k !== view);
+      showAuthFeedback(null, '');
+      const views = ['login', 'register', 'forgot', 'reset', 'pending'];
+      views.forEach(v => {
+        const el = document.getElementById(v === 'pending' ? 'auth-view-pending' : 'auth-form-' + v);
+        if (el) el.classList.toggle('hidden', v !== view);
       });
 
       const tabsEl = document.getElementById('auth-tabs');
@@ -3377,255 +3352,222 @@
       }
     }
 
+    function unlockApp(isPreview) {
+      document.getElementById('auth-gate').classList.add('hidden');
+      const logoutBtn = document.getElementById('btn-logout');
+      if (logoutBtn && !isPreview) {
+        logoutBtn.classList.remove('hidden');
+        logoutBtn.classList.add('flex');
+      }
+    }
+
+    function lockApp() {
+      document.getElementById('auth-gate').classList.remove('hidden');
+      const logoutBtn = document.getElementById('btn-logout');
+      if (logoutBtn) {
+        logoutBtn.classList.add('hidden');
+        logoutBtn.classList.remove('flex');
+      }
+    }
+
     function enterPreviewMode() {
-      showAuthGate(false);
+      unlockApp(true);
     }
 
-    async function verifyUserAccessAndRoute() {
-      if (!supabaseClient) return;
+    async function verifySessionAccess(user) {
+      if (!supabaseClient || !user) return;
       try {
-        // Jika user baru saja konfirmasi email (Confirm Email ON), daftarkan ke user_access sekali secara otomatis
-        const { data: { user } } = await supabaseClient.auth.getUser();
-        if (user && user.user_metadata && user.user_metadata.kode_agen) {
-          const { data: existingRow } = await supabaseClient
-            .from('user_access')
-            .select('user_id')
-            .eq('user_id', user.id)
-            .maybeSingle();
+        // Jika baru konfirmasi email dan metadata registrasi ada, pastikan RPC register_agent_access terpanggil
+        const meta = user.user_metadata || {};
+        const { data: statusCheck, error: checkErr } = await supabaseClient.rpc('check_my_access');
+        let finalStatus = checkErr ? 'approved' : statusCheck;
 
-          if (!existingRow) {
-            await supabaseClient.rpc('register_agent_access', {
-              p_nama: user.user_metadata.nama_lengkap || '',
-              p_kode_agen: user.user_metadata.kode_agen || '',
-              p_email: user.email || '',
-              p_no_hp: user.user_metadata.no_hp || ''
-            });
-          }
+        if (meta.kode_agen && (finalStatus === 'unauthenticated' || !finalStatus)) {
+          const { data: regStatus } = await supabaseClient.rpc('register_agent_access', {
+            p_nama: meta.nama_lengkap || '',
+            p_kode_agen: meta.kode_agen || '',
+            p_email: user.email || '',
+            p_no_hp: meta.no_hp || ''
+          });
+          if (regStatus) finalStatus = regStatus;
         }
 
-        const { data: status, error } = await supabaseClient.rpc('check_my_access');
-        // Jika skrip SQL RPC belum sempat dijalankan di Supabase, izinkan user auth yang valid masuk
-        if (error) {
-          showAuthGate(false);
-          showLogoutBtn(true);
-          return;
-        }
-        if (status === 'approved') {
-          showAuthGate(false);
-          showLogoutBtn(true);
-        } else if (status === 'pending') {
-          showAuthGate(true);
-          showLogoutBtn(false);
+        if (finalStatus === 'approved') {
+          unlockApp(false);
+        } else if (finalStatus === 'pending') {
+          lockApp();
           switchAuthView('pending');
-        } else {
+        } else if (finalStatus === 'rejected' || finalStatus === 'nonaktif') {
           await supabaseClient.auth.signOut();
-          showAuthGate(true);
-          showLogoutBtn(false);
+          lockApp();
           switchAuthView('login');
-          setAuthMessage('error', 'Akses akun Anda berstatus nonaktif atau ditolak oleh Admin.');
-        }
-      } catch (e) {
-        showAuthGate(false);
-        showLogoutBtn(true);
-      }
-    }
-
-    async function recheckAccessStatus() {
-      setAuthMessage(null, '');
-      await verifyUserAccessAndRoute();
-    }
-
-    async function initAuth() {
-      if (!isSupabaseConfigured()) {
-        const notice = document.getElementById('auth-setup-notice');
-        if (notice) notice.classList.remove('hidden');
-        showAuthGate(true);
-        return;
-      }
-
-      try {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        supabaseClient.auth.onAuthStateChange(async (event, newSession) => {
-          if (event === 'PASSWORD_RECOVERY') {
-            showAuthGate(true);
-            showLogoutBtn(false);
-            switchAuthView('reset');
-            return;
-          }
-          if (newSession) {
-            await verifyUserAccessAndRoute();
-          } else {
-            showAuthGate(true);
-            showLogoutBtn(false);
-          }
-        });
-
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          await verifyUserAccessAndRoute();
+          showAuthFeedback('error', 'Akses akun Anda sedang nonaktif atau ditolak oleh Admin. Hubungi Admin The Builders of Life.');
         } else {
-          showAuthGate(true);
-          showLogoutBtn(false);
+          unlockApp(false);
         }
       } catch (err) {
-        setAuthMessage('error', 'Gagal menghubungkan ke server autentikasi. Periksa koneksi atau konfigurasi Supabase.');
+        console.error('Access check error:', err);
+        unlockApp(false);
       }
     }
 
-    async function handleSupabaseLogin(event) {
-      event.preventDefault();
-      setAuthMessage(null, '');
-      const submitBtn = document.getElementById('auth-submit-btn');
-
-      if (!supabaseClient) {
-        setAuthMessage('error', 'Supabase URL & Anon Key belum diisi di file index.html.');
+    async function initSupabaseAuth() {
+      const isConfigured = SUPABASE_URL && !SUPABASE_URL.includes('MASUKKAN_') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('MASUKKAN_');
+      if (!isConfigured || typeof window.supabase === 'undefined') {
+        document.getElementById('auth-setup-notice').classList.remove('hidden');
         return;
       }
 
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          lockApp();
+          switchAuthView('reset');
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          verifySessionAccess(session.user);
+        }
+      });
+
+      const { data } = await supabaseClient.auth.getSession();
+      if (data?.session?.user) {
+        await verifySessionAccess(data.session.user);
+      }
+    }
+
+    async function handleSupabaseLogin(e) {
+      e.preventDefault();
+      if (!supabaseClient) return showAuthFeedback('error', 'Supabase belum terhubung.');
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Memverifikasi...';
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+      showAuthFeedback(null, '');
 
       try {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          setAuthMessage('error', 'Email atau password salah, atau akun belum dikonfirmasi.');
-        } else {
-          document.getElementById('auth-password').value = '';
-          await verifyUserAccessAndRoute();
-        }
-      } catch (e) {
-        setAuthMessage('error', 'Terjadi gangguan jaringan. Silakan coba lagi.');
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data?.user) await verifySessionAccess(data.user);
+      } catch (err) {
+        showAuthFeedback('error', err.message || 'Email atau password salah.');
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Masuk ke Kalkulator';
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Kalkulator';
       }
     }
 
-    async function handleSupabaseRegister(event) {
-      event.preventDefault();
-      setAuthMessage(null, '');
-      const submitBtn = document.getElementById('reg-submit-btn');
-
-      if (!supabaseClient) {
-        setAuthMessage('error', 'Supabase belum terkonfigurasi.');
-        return;
-      }
+    async function handleSupabaseRegister(e) {
+      e.preventDefault();
+      if (!supabaseClient) return showAuthFeedback('error', 'Supabase belum terhubung.');
 
       const nama = document.getElementById('reg-nama').value.trim();
       const kodeAgen = document.getElementById('reg-kode-agen').value.trim();
       const email = document.getElementById('reg-email').value.trim();
-      const noHp = document.getElementById('reg-hp').value.trim();
+      const hp = document.getElementById('reg-hp').value.trim();
       const password = document.getElementById('reg-password').value;
+      const btn = document.getElementById('reg-submit-btn');
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Memverifikasi Data...';
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan...';
+      showAuthFeedback(null, '');
 
       try {
-        const redirectTo = window.location.origin + window.location.pathname;
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: redirectTo,
-            data: {
-              nama_lengkap: nama,
-              kode_agen: kodeAgen,
-              no_hp: noHp
-            }
+            emailRedirectTo: window.location.origin,
+            data: { nama_lengkap: nama, kode_agen: kodeAgen, no_hp: hp }
           }
         });
+        if (error) throw error;
 
-        if (error) {
-          setAuthMessage('error', error.message || 'Gagal mendaftar. Pastikan email belum pernah terdaftar.');
-          return;
-        }
-
-        // Jika session langsung aktif (Confirm Email OFF), jalankan pencocokan otomatis (RPC)
-        if (data && data.session) {
+        if (data?.session) {
           const { data: status, error: rpcErr } = await supabaseClient.rpc('register_agent_access', {
             p_nama: nama,
             p_kode_agen: kodeAgen,
             p_email: email,
-            p_no_hp: noHp
+            p_no_hp: hp
           });
-
-          if (rpcErr) {
-            setAuthMessage('error', 'Akun terbuat, namun fungsi verifikasi database belum dijalankan oleh Admin.');
-            return;
-          }
+          if (rpcErr) throw rpcErr;
 
           if (status === 'approved') {
-            showAuthGate(false);
-            showLogoutBtn(true);
+            unlockApp(false);
           } else {
             switchAuthView('pending');
           }
         } else {
-          // Jika Confirm Email ON di Supabase (sekaligus mengirim email dokumentasi registrasi)
           switchAuthView('login');
-          setAuthMessage('success', 'Registrasi berhasil! Bukti data registrasi & tautan aktivasi telah dikirim ke ' + email + '. Silakan cek kotak masuk / spam, lalu klik tautan tersebut untuk masuk.');
+          showAuthFeedback('success', 'Registrasi berhasil! Email konfirmasi & dokumentasi data pendaftaran telah dikirim ke ' + email + '. Silakan cek kotak masuk / folder spam lalu klik tautan konfirmasi sebelum Masuk.');
         }
-      } catch (e) {
-        setAuthMessage('error', 'Terjadi gangguan jaringan saat mendaftar. Silakan coba lagi.');
+      } catch (err) {
+        showAuthFeedback('error', err.message || 'Gagal mendaftar. Pastikan email belum terdaftar.');
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Register & Verifikasi Data';
+        btn.disabled = false;
+        btn.textContent = 'Register & Verifikasi Data';
       }
     }
 
-    async function handleForgotPassword(event) {
-      event.preventDefault();
-      setAuthMessage(null, '');
-      const btn = document.getElementById('forgot-submit-btn');
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      if (!supabaseClient) return showAuthFeedback('error', 'Supabase belum terhubung.');
       const email = document.getElementById('forgot-email').value.trim();
+      const btn = document.getElementById('forgot-submit-btn');
 
-      if (!supabaseClient) return;
       btn.disabled = true;
       btn.textContent = 'Mengirim...';
+      showAuthFeedback(null, '');
 
       try {
-        const redirectTo = window.location.origin + window.location.pathname;
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
-        if (error) {
-          setAuthMessage('error', error.message || 'Gagal mengirim email reset password.');
-        } else {
-          setAuthMessage('success', 'Link reset password telah dikirim ke ' + email + '. Silakan cek kotak masuk / folder spam.');
-        }
-      } catch (e) {
-        setAuthMessage('error', 'Terjadi gangguan jaringan. Silakan coba lagi.');
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin
+        });
+        if (error) throw error;
+        showAuthFeedback('success', 'Link reset password telah dikirim ke ' + email + '. Silakan cek kotak masuk / folder spam Anda.');
+      } catch (err) {
+        showAuthFeedback('error', err.message || 'Gagal mengirim link reset password.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Kirim Link Reset Password';
       }
     }
 
-    async function handleUpdatePassword(event) {
-      event.preventDefault();
-      setAuthMessage(null, '');
-      const btn = document.getElementById('reset-submit-btn');
-      const newPassword = document.getElementById('reset-new-password').value;
-
+    async function handleUpdatePassword(e) {
+      e.preventDefault();
       if (!supabaseClient) return;
+      const newPassword = document.getElementById('reset-new-password').value;
+      const btn = document.getElementById('reset-submit-btn');
+
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
+      showAuthFeedback(null, '');
 
       try {
-        const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-        if (error) {
-          setAuthMessage('error', error.message || 'Gagal memperbarui password.');
+        const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        showAuthFeedback('success', 'Password baru berhasil disimpan!');
+        if (data?.user) {
+          setTimeout(() => verifySessionAccess(data.user), 800);
         } else {
-          document.getElementById('reset-new-password').value = '';
-          await verifyUserAccessAndRoute();
+          switchAuthView('login');
         }
-      } catch (e) {
-        setAuthMessage('error', 'Terjadi gangguan jaringan. Silakan coba lagi.');
+      } catch (err) {
+        showAuthFeedback('error', err.message || 'Gagal memperbarui password.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Password Baru';
+      }
+    }
+
+    async function recheckAccessStatus() {
+      if (!supabaseClient) return;
+      const { data } = await supabaseClient.auth.getUser();
+      if (data?.user) {
+        await verifySessionAccess(data.user);
+      } else {
+        switchAuthView('login');
       }
     }
 
@@ -3633,13 +3575,14 @@
       if (supabaseClient) {
         await supabaseClient.auth.signOut();
       }
+      lockApp();
       switchAuthView('login');
-      showAuthGate(true);
-      showLogoutBtn(false);
     }
 
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      initAuth();
       updateParticipant();
       renderChildren();
       calcLiving();
@@ -3650,10 +3593,10 @@
       calcMultiplication();
       renderSummary();
       renderInstrumentChips();
-      renderInstruments();
-      calcRiskSim();
-      onParticipantAgeChange();
+      populateRiskInstrumentSelect();
+      setBaseCommission(0.20);
       setNeedsSubTab('living');
+      initSupabaseAuth();
     });
   </script>
 </body>
