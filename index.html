@@ -84,7 +84,7 @@
     .pulse-red { animation: pulseRing 1.8s infinite; }
 
     /* Ensure all numeric & text inputs have high-contrast white text in dark mode */
-    input[type="text"], input[type="number"], input[type="email"], input[type="password"] {
+    input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="tel"] {
       color: #FFFFFF !important;
     }
 
@@ -119,8 +119,8 @@
 <body class="min-h-screen antialiased selection:bg-white selection:text-black">
 
   <!-- SUPABASE AUTH GATE OVERLAY -->
-  <div id="auth-gate" class="no-print fixed inset-0 z-50 bg-[#0A0A0A] flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-surface border border-borderSubtle rounded-2xl p-6 space-y-5 shadow-2xl">
+  <div id="auth-gate" class="no-print fixed inset-0 z-50 bg-[#0A0A0A] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-surface border border-borderSubtle rounded-2xl p-6 space-y-5 shadow-2xl my-auto">
       <div class="flex flex-col items-center text-center space-y-2.5">
         <svg class="w-12 h-12" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="tB Logo">
           <rect width="100" height="100" rx="20" fill="#141414" stroke="#2A2A2A" stroke-width="3"/>
@@ -133,6 +133,16 @@
         </div>
       </div>
 
+      <!-- Auth View Switcher (Masuk vs Register) -->
+      <div id="auth-tabs" class="grid grid-cols-2 bg-base p-1 rounded-xl border border-borderSubtle gap-1">
+        <button type="button" id="auth-tab-login" onclick="switchAuthView('login')" class="py-2 rounded-lg text-xs font-bold bg-textPrimary text-base transition-all">
+          Masuk
+        </button>
+        <button type="button" id="auth-tab-register" onclick="switchAuthView('register')" class="py-2 rounded-lg text-xs font-bold text-textMuted hover:text-white transition-all">
+          Register
+        </button>
+      </div>
+
       <!-- Setup Notice (Hanya tampil jika URL & Key Supabase belum diisi) -->
       <div id="auth-setup-notice" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-[11px] text-amber-300 leading-relaxed space-y-2">
         <p><strong>Mode Preview:</strong> URL &amp; Anon Key Supabase belum diisi di kode. Setelah diisi &amp; di-deploy ke Vercel, tombol preview ini akan hilang otomatis.</p>
@@ -141,26 +151,110 @@
         </button>
       </div>
 
-      <!-- Login Form -->
-      <form id="auth-form" onsubmit="handleSupabaseLogin(event)" class="space-y-3.5">
+      <!-- Shared Feedback Messages -->
+      <div id="auth-error" class="hidden bg-red-500/10 border border-red-500/40 rounded-xl px-3 py-2 text-xs text-red-400 leading-relaxed"></div>
+      <div id="auth-success" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-emerald-400 leading-relaxed"></div>
+
+      <!-- VIEW 1: LOGIN FORM -->
+      <form id="auth-form-login" onsubmit="handleSupabaseLogin(event)" class="space-y-3.5">
         <div class="space-y-1">
           <label for="auth-email" class="text-xs font-medium text-textMuted block">Email Terdaftar</label>
           <input id="auth-email" type="email" required autocomplete="email" placeholder="nama@email.com" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
         </div>
         <div class="space-y-1">
-          <label for="auth-password" class="text-xs font-medium text-textMuted block">Password</label>
+          <div class="flex items-center justify-between">
+            <label for="auth-password" class="text-xs font-medium text-textMuted block">Password</label>
+            <button type="button" onclick="switchAuthView('forgot')" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300">
+              Lupa password?
+            </button>
+          </div>
           <input id="auth-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
         </div>
-
-        <div id="auth-error" class="hidden bg-red-500/10 border border-red-500/40 rounded-xl px-3 py-2 text-xs text-red-400"></div>
 
         <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-textPrimary hover:bg-zinc-200 text-base text-sm font-bold transition-all active:scale-[0.99]">
           Masuk ke Kalkulator
         </button>
       </form>
 
-      <p class="text-[11px] text-center text-zinc-500 leading-relaxed">
-        Belum punya akses? Hubungi admin tim <span class="text-textMuted font-medium">The Builders of Life</span> untuk pendaftaran akun.
+      <!-- VIEW 2: REGISTER FORM (OPSI B HYBRID) -->
+      <form id="auth-form-register" onsubmit="handleSupabaseRegister(event)" class="hidden space-y-3">
+        <div class="space-y-1">
+          <label for="reg-nama" class="text-xs font-medium text-textMuted block">Nama Lengkap</label>
+          <input id="reg-nama" type="text" required placeholder="Sesuai data kantor" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label for="reg-kode-agen" class="text-xs font-medium text-textMuted block">Kode Agen</label>
+          <input id="reg-kode-agen" type="text" required placeholder="Contoh: 00123456" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label for="reg-email" class="text-xs font-medium text-textMuted block">Email</label>
+          <input id="reg-email" type="email" required placeholder="nama@email.com" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label for="reg-hp" class="text-xs font-medium text-textMuted block">No. HP / WhatsApp</label>
+          <input id="reg-hp" type="tel" required placeholder="0812xxxxxxxx" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label for="reg-password" class="text-xs font-medium text-textMuted block">Buat Password (min. 6 karakter)</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+
+        <button id="reg-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-base text-sm font-bold transition-all active:scale-[0.99]">
+          Daftar &amp; Verifikasi Data
+        </button>
+      </form>
+
+      <!-- VIEW 3: FORGOT PASSWORD FORM -->
+      <form id="auth-form-forgot" onsubmit="handleForgotPassword(event)" class="hidden space-y-3.5">
+        <div class="text-xs text-textMuted leading-relaxed">
+          Masukkan email akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang password ke email tersebut.
+        </div>
+        <div class="space-y-1">
+          <label for="forgot-email" class="text-xs font-medium text-textMuted block">Email Terdaftar</label>
+          <input id="forgot-email" type="email" required placeholder="nama@email.com" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-textPrimary rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <button id="forgot-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-base text-sm font-bold transition-all">
+          Kirim Link Reset Password
+        </button>
+        <button type="button" onclick="switchAuthView('login')" class="w-full py-2 text-xs font-semibold text-textMuted hover:text-white">
+          ← Kembali ke Halaman Masuk
+        </button>
+      </form>
+
+      <!-- VIEW 4: UPDATE NEW PASSWORD (AFTER CLICKING EMAIL RESET LINK) -->
+      <form id="auth-form-reset" onsubmit="handleUpdatePassword(event)" class="hidden space-y-3.5">
+        <div class="text-xs text-emerald-400 font-semibold">
+          Tautan reset valid. Silakan buat password baru Anda.
+        </div>
+        <div class="space-y-1">
+          <label for="reset-new-password" class="text-xs font-medium text-textMuted block">Password Baru (min. 6 karakter)</label>
+          <input id="reset-new-password" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-[#1A1A1A] border border-zinc-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
+        </div>
+        <button id="reset-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-base text-sm font-bold transition-all">
+          Simpan Password Baru
+        </button>
+      </form>
+
+      <!-- VIEW 5: PENDING ADMIN APPROVAL SCREEN (OPSI B) -->
+      <div id="auth-view-pending" class="hidden space-y-4 text-center">
+        <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-4 space-y-2">
+          <div class="text-sm font-bold text-amber-400">Menunggu Verifikasi Admin</div>
+          <p class="text-xs text-textMuted leading-relaxed">
+            Data pendaftaran Anda belum cocok otomatis dengan daftar master kantor dan saat ini sedang masuk antrian <strong class="text-white">review manual oleh Admin</strong>.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="recheckAccessStatus()" class="flex-1 py-2.5 rounded-xl bg-textPrimary hover:bg-zinc-200 text-base text-xs font-bold transition-all">
+            Cek Status Lagi
+          </button>
+          <button type="button" onclick="handleSupabaseLogout()" class="px-4 py-2.5 rounded-xl bg-base border border-borderSubtle text-xs font-semibold text-red-400 hover:bg-red-500/10">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <p id="auth-footer-note" class="text-[11px] text-center text-zinc-500 leading-relaxed">
+        Verifikasi otomatis mencocokkan <span class="text-textMuted font-medium">Kode Agen, Email &amp; No. HP</span> dengan database kantor.
       </p>
     </div>
   </div>
@@ -193,7 +287,6 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="tB Logo">
           <rect width="100" height="100" rx="18" fill="#141414" stroke="#2A2A2A" stroke-width="3"/>
-          <!-- Custom tB ligature monogram -->
           <path d="M21 38H32V23H41V38H48V45H41V71C41 74.5 43 76 46.5 76H49V83H43.5C35 83 32 78.5 32 71V45H21V38Z" fill="#F5F5F5"/>
           <path d="M46 18H67C77.5 18 84 24 84 33.5C84 40.5 79.5 45.5 73.5 47.5C80.5 49.5 85.5 55.5 85.5 64.5C85.5 75.5 78 83 66 83H46V18ZM56.5 44H65C70.5 44 73.5 40.5 73.5 35C73.5 29.5 70.5 26.5 65 26.5H56.5V44ZM56.5 74.5H66C72 74.5 75 70.5 75 64C75 57.5 71.5 53 65 53H56.5V74.5Z" fill="#F5F5F5"/>
         </svg>
@@ -286,7 +379,7 @@
 
       <!-- TAB 1: HITUNG KEBUTUHAN -->
       <div id="proteksi-tab-1" class="space-y-5">
-        <!-- Segmented Control Sub-tabs (Reordered Needs Modules) -->
+        <!-- Segmented Control Sub-tabs -->
         <div class="no-print flex flex-wrap bg-surface p-1.5 rounded-2xl border border-borderSubtle gap-1.5">
           <button onclick="setNeedsSubTab('liabilities')" id="subtab-liabilities" class="flex-1 min-w-[100px] py-2 px-2.5 rounded-xl text-xs font-semibold transition-all text-textMuted hover:text-textPrimary">
             Liabilities
@@ -402,7 +495,6 @@
 
           <!-- Output Cards: 3 Years vs 5 Years -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- 3 Years Card -->
             <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between space-y-4">
               <div>
                 <div class="flex items-center justify-between">
@@ -417,7 +509,6 @@
               </button>
             </div>
 
-            <!-- 5 Years Card -->
             <div class="card-print bg-surface border border-emerald-500/40 rounded-2xl p-5 flex flex-col justify-between space-y-4 relative overflow-hidden">
               <div>
                 <div class="flex items-center justify-between">
@@ -434,7 +525,7 @@
           </div>
         </div>
 
-        <!-- SUB-TAB 1B: DANA PENSIUN -->
+        <!-- SUB-TAB 1B: PENSION FUND -->
         <div id="needs-retirement" class="hidden space-y-5">
           <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
             <div>
@@ -521,7 +612,6 @@
               </button>
             </div>
 
-            <!-- Shared Education Inflation Slider -->
             <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-2">
               <div class="flex justify-between text-xs sm:text-sm">
                 <span class="text-textMuted">Asumsi Inflasi Pendidikan / Tahun</span>
@@ -530,11 +620,9 @@
               <input id="edu-inf" type="range" min="5" max="20" step="0.5" value="10" oninput="calcEducation()" />
             </div>
 
-            <!-- Dynamic Children List -->
             <div id="children-list" class="space-y-4"></div>
           </div>
 
-          <!-- Combined Summary Card -->
           <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="bg-base rounded-xl p-4 border border-borderSubtle">
@@ -561,7 +649,6 @@
               <p class="text-xs sm:text-sm text-textMuted mt-0.5">Warisan dapat membawa aset sekaligus kewajiban. Hutang tidak otomatis lunas ketika meninggal — siapkan dana pelunasan agar keluarga tidak terbebani.</p>
             </div>
 
-            <!-- Dasar Hukum Accordion / Box -->
             <div class="bg-base border border-amber-500/30 rounded-xl p-4 space-y-2.5">
               <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Dasar Hukum Waris (KUHPerdata)</div>
               <div class="space-y-2 text-xs text-textMuted leading-relaxed">
@@ -570,7 +657,6 @@
               </div>
             </div>
 
-            <!-- Mapping Pos Liabilities -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div class="bg-[#1A1A1A] border border-zinc-700 rounded-xl p-3.5">
                 <label class="text-xs text-textMuted block mb-1">1. Kredit Usaha / Modal Kerja</label>
@@ -626,7 +712,6 @@
 
         <!-- SUB-TAB 1E: FINAL INHERITANCE + FUNERAL FEE -->
         <div id="needs-inheritance" class="hidden space-y-5">
-          <!-- Part 1: Final Inheritance / Biaya Transfer Harta -->
           <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Likuiditas Transfer Aset</span>
@@ -634,7 +719,6 @@
               <p class="text-xs sm:text-sm text-textMuted mt-0.5">Warisan bernilai besar membutuhkan biaya hukum dan administrasi agar properti dapat berpindah dengan lancar ke ahli waris.</p>
             </div>
 
-            <!-- Dasar Hukum UU No 1 Tahun 2022 Pasal 44-49 -->
             <div class="bg-base border border-amber-500/30 rounded-xl p-4 space-y-2.5">
               <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Dasar Hukum: UU No. 1 Tahun 2022 (UU HKPD) Pasal 44–49</div>
               <div class="space-y-1.5 text-xs text-textMuted leading-relaxed">
@@ -645,7 +729,6 @@
               </div>
             </div>
 
-            <!-- 4 Komponen Dana Transfer Harta -->
             <div class="bg-base border border-borderSubtle rounded-xl p-4 space-y-2">
               <div class="text-xs font-bold text-white uppercase tracking-wider">4 Komponen Dana Transfer Harta</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-textMuted">
@@ -656,7 +739,6 @@
               </div>
             </div>
 
-            <!-- Input Properti & Biaya Transfer -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="bg-[#1A1A1A] border border-zinc-700 rounded-xl p-3.5 space-y-1.5">
                 <label class="text-xs text-textMuted block">Total Nilai Properti / Tanah &amp; Bangunan (NPOP)</label>
@@ -704,7 +786,6 @@
             </div>
           </div>
 
-          <!-- Part 2: Funeral Fee -->
           <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -717,7 +798,6 @@
               </div>
             </div>
 
-            <!-- Breakdown Info Box -->
             <div id="fun-desc-muslim" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
                 <div class="text-xs font-bold text-white">Biaya Kedukaan: Rp 10.000.000</div>
@@ -814,7 +894,6 @@
               </div>
             </div>
 
-            <!-- Visual Comparison: Before vs After -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div class="bg-base border border-borderSubtle rounded-xl p-4">
                 <div class="text-xs text-textMuted">Alokasi Premi (<span id="out-mult-alloc-pct">10</span>% Aset)</div>
@@ -854,10 +933,8 @@
               </div>
             </div>
 
-            <!-- Interactive Checklist Rows -->
             <div id="summary-checklist" class="space-y-2.5"></div>
 
-            <!-- Grand Total Banner -->
             <div class="bg-base border border-emerald-500/50 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Grand Total Kebutuhan Terpilih (<span id="summary-selected-count">0</span> Pos)</div>
@@ -879,14 +956,12 @@
               <h2 class="text-base sm:text-lg font-bold text-textPrimary">Simulasi Instrumen Konvensional</h2>
               <p class="text-xs sm:text-sm text-textMuted">Berapa modal atau waktu yang dibutuhkan untuk mengumpulkan target dana secara mandiri?</p>
             </div>
-            <!-- Editable Active Target -->
             <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-xl px-3 py-2 shrink-0">
               <span class="text-xs text-zinc-400 mr-1.5">Target Rp</span>
               <input id="tab2-target-input" type="text" oninput="onTab2TargetEdit(this.value)" class="w-32 text-right bg-transparent text-sm font-bold text-white outline-none" />
             </div>
           </div>
 
-          <!-- 2 Calculation Modes -->
           <div class="no-print grid grid-cols-2 bg-base p-1 rounded-xl border border-borderSubtle gap-1">
             <button onclick="setInstMode('saving')" id="inst-mode-saving" class="py-2 rounded-lg text-xs sm:text-sm font-semibold bg-textPrimary text-base transition-all">
               Cari Setoran / Bulan
@@ -896,7 +971,6 @@
             </button>
           </div>
 
-          <!-- Mode A Input: Target Time -->
           <div id="inst-input-saving" class="space-y-2">
             <div class="flex justify-between text-xs sm:text-sm">
               <span class="text-textMuted">Target Waktu Pengumpulan</span>
@@ -905,7 +979,6 @@
             <input id="inst-years-slider" type="range" min="1" max="35" value="5" oninput="renderInstruments()" />
           </div>
 
-          <!-- Mode B Input: Monthly Saving -->
           <div id="inst-input-time" class="hidden space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
               <span class="text-textMuted">Kemampuan Nabung / Bulan</span>
@@ -921,17 +994,14 @@
             </div>
           </div>
 
-          <!-- Filter Instrument Chips -->
           <div class="no-print pt-2 border-t border-borderSubtle space-y-2">
             <div class="text-xs text-textMuted">Pilih instrumen pembanding (tap untuk aktifkan/sembunyikan):</div>
             <div id="instrument-chips" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
-        <!-- Instrument Cards Grid -->
         <div id="instrument-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-        <!-- Bridge CTA to Tab 3 -->
         <div class="no-print bg-surface border border-red-500/30 rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -964,7 +1034,6 @@
             </div>
           </div>
 
-          <!-- Compact Setup Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-1.5">
               <div class="flex justify-between text-xs">
@@ -982,7 +1051,6 @@
             </div>
           </div>
 
-          <!-- HERO SLIDER -->
           <div class="bg-red-500/5 border border-red-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <label class="text-xs sm:text-sm font-semibold text-red-400">
@@ -1000,14 +1068,12 @@
             </div>
           </div>
 
-          <!-- Visual Monthly Timeline -->
           <div class="space-y-2">
             <div class="text-xs text-textMuted">Timeline Tabungan Berjalan:</div>
             <div id="risk-timeline" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
           </div>
         </div>
 
-        <!-- 3 High-Contrast Metric Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-4">
             <div class="text-xs text-textMuted">Dana Baru Terkumpul (Bisa Cair)</div>
@@ -1026,7 +1092,6 @@
           </div>
         </div>
 
-        <!-- Visual Gap Bar -->
         <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-3">
           <div class="flex justify-between text-xs font-medium">
             <span class="text-emerald-400">Terkumpul (<span id="bar-pct-saved">0%</span>)</span>
@@ -1037,9 +1102,8 @@
           </div>
         </div>
 
-        <!-- Discussion Prompt Section -->
         <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-4">
-          <h3 class="text-sm sm:text-base font-bold text-textPrimary">
+          <h3 class="text-sm sm:text-[16px] font-bold text-white" style="color: #FFFFFF;">
             Jika risiko datang di <span id="prompt-month" class="text-red-400">Bulan ke-3</span>, dari mana kekurangan <span id="prompt-gap" class="text-red-400">Rp 0</span> ini ditutup?
           </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="discussion-cards">
@@ -1102,84 +1166,252 @@
           </button>
         </div>
 
-        <!-- SUB-TAB 1: REALITA JALUR KARYAWAN -->
-        <div id="career-young-step1" class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Langkah 1 · The Reality Check</span>
-            <h2 class="text-base sm:text-lg font-bold text-textPrimary mt-0.5">Realita Jalur Karyawan</h2>
-            <p class="text-xs sm:text-sm text-textMuted">Apakah kenaikan gaji tahunan cukup untuk mengejar target income mapan di usia ideal Anda?</p>
+        <!-- SUB-TAB 1: REALITA JALUR KARYAWAN + ADDITIONAL NEEDS -->
+        <div id="career-young-step1" class="space-y-5">
+          <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Langkah 1 · The Reality Check</span>
+              <h2 class="text-base sm:text-lg font-bold text-textPrimary mt-0.5">Realita Jalur Karyawan</h2>
+              <p class="text-xs sm:text-sm text-textMuted">Apakah kenaikan gaji tahunan cukup untuk mengejar target income mapan di usia ideal Anda?</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-textMuted">Usia Sekarang</span>
+                  <span class="font-bold text-textPrimary"><span id="y-age-now-val">30</span> thn</span>
+                </div>
+                <input id="y-age-now" type="range" min="18" max="70" value="30" oninput="onCareerYoungAgeChange(this.value)" />
+              </div>
+              <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <span class="text-textMuted">Target Usia Sukses / Mapan</span>
+                  <span class="font-bold text-textPrimary"><span id="y-age-target-val">40</span> thn</span>
+                </div>
+                <input id="y-age-target" type="range" min="25" max="80" value="40" oninput="calcCareerYoung()" />
+              </div>
+              <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="text-textMuted">Gaji Bulanan Sekarang</span>
+                  <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2.5 py-1">
+                    <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
+                    <input id="y-salary-now-input" type="text" inputmode="numeric" value="8.000.000" oninput="onYoungSalaryText(this.value)" onblur="this.value = formatThousands(state.youngSalaryNow)" class="w-24 sm:w-28 text-right bg-transparent text-xs sm:text-sm font-bold text-white outline-none" />
+                  </div>
+                </div>
+                <input id="y-salary-now" type="range" min="3000000" max="500000000" step="1000000" value="8000000" oninput="onYoungSalarySlider(this.value)" />
+              </div>
+              <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="text-textMuted">Target Income Mapan / Bln</span>
+                  <div class="flex items-center bg-[#1A1A1A] border border-emerald-500/40 rounded-lg px-2.5 py-1">
+                    <span class="text-[11px] text-emerald-400 mr-1">Rp</span>
+                    <input id="y-income-target-input" type="text" inputmode="numeric" value="50.000.000" oninput="onYoungIncomeTargetText(this.value)" onblur="this.value = formatThousands(state.youngIncomeTarget)" class="w-24 sm:w-28 text-right bg-transparent text-xs sm:text-sm font-bold text-white outline-none" />
+                  </div>
+                </div>
+                <input id="y-income-target" type="range" min="15000000" max="500000000" step="5000000" value="50000000" oninput="onYoungIncomeTargetSlider(this.value)" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="text-textMuted">Asumsi Kenaikan Gaji Tahunan di Kantor</span>
+                <span id="y-raise-val" class="font-bold text-amber-400">7% / thn</span>
+              </div>
+              <input id="y-raise" type="range" min="3" max="15" step="0.5" value="7" oninput="calcCareerYoung()" />
+            </div>
+
+            <!-- Reality Output Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
+                <div class="text-[11px] text-textMuted">Sisa Waktu</div>
+                <div id="y-out-years" class="text-lg font-bold text-textPrimary mt-1">10 Thn</div>
+              </div>
+              <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
+                <div class="text-[11px] text-textMuted">Proyeksi Gaji di Usia <span id="y-label-age-target">40</span> Thn</div>
+                <div id="y-out-proj" class="text-lg font-bold text-textPrimary mt-1">Rp 0</div>
+              </div>
+              <div class="bg-red-950/30 border border-red-500/40 rounded-xl p-3.5">
+                <div class="text-[11px] text-red-400 font-semibold">GAP INCOME / BLN</div>
+                <div id="y-out-gap" class="text-lg font-extrabold text-red-400 mt-1">-Rp 0</div>
+              </div>
+              <div class="bg-amber-950/25 border border-amber-500/40 rounded-xl p-3.5">
+                <div class="text-[11px] text-amber-400 font-semibold">Kenaikan Gaji/Tahun yang Dibutuhkan</div>
+                <div id="y-out-req-raise" class="text-lg font-extrabold text-amber-400 mt-1">0% / thn</div>
+                <p class="text-[10px] text-amber-200/75 mt-1 leading-snug">Atau cari perusahaan/kantor yang berani memberikan jaminan kenaikan gaji sebesar ini setiap tahunnya.</p>
+              </div>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-textMuted">Usia Sekarang</span>
-                <span class="font-bold text-textPrimary"><span id="y-age-now-val">30</span> thn</span>
-              </div>
-              <input id="y-age-now" type="range" min="18" max="70" value="30" oninput="onCareerYoungAgeChange(this.value)" />
+          <!-- ADDITIONAL NEEDS: TARGET MENIKAH, TRAVELING, KENDARAAN, BELI RUMAH -->
+          <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Additional Needs · Simulasi Gaya Hidup &amp; Aset</span>
+              <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">Apakah Gaji Sekarang Cukup untuk Impian Ini?</h3>
+              <p class="text-xs sm:text-sm text-textMuted mt-0.5">Hitung kebutuhan menikah (dengan inflasi), traveling, kendaraan, dan beli rumah untuk melihat gaji ideal yang dibutuhkan.</p>
             </div>
-            <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-textMuted">Target Usia Sukses / Mapan</span>
-                <span class="font-bold text-textPrimary"><span id="y-age-target-val">40</span> thn</span>
-              </div>
-              <input id="y-age-target" type="range" min="25" max="80" value="40" oninput="calcCareerYoung()" />
-            </div>
-            <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="text-textMuted">Gaji Bulanan Sekarang</span>
-                <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2.5 py-1">
-                  <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
-                  <input id="y-salary-now-input" type="text" inputmode="numeric" value="8.000.000" oninput="onYoungSalaryText(this.value)" onblur="this.value = formatThousands(state.youngSalaryNow)" class="w-24 sm:w-28 text-right bg-transparent text-xs sm:text-sm font-bold text-white outline-none" />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 1. Target Menikah -->
+              <div class="bg-base border border-borderSubtle rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="an-chk-wedding" type="checkbox" checked onchange="calcAdditionalNeeds()" class="accent-emerald-500 w-4 h-4 rounded" />
+                    <span class="text-xs sm:text-sm font-bold text-white">1. Target Menikah</span>
+                  </label>
+                  <span id="an-wed-monthly" class="text-xs font-bold text-emerald-400">Rp 0/bln</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-textMuted">Biaya Menikah Sekarang</span>
+                    <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2 py-1">
+                      <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
+                      <input id="an-wed-cost" type="text" inputmode="numeric" value="150.000.000" oninput="onAnText('wedCost', this)" onblur="this.value = formatThousands(state.an.wedCost)" class="w-24 text-right bg-transparent text-xs font-bold text-white outline-none" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-[11px]">
+                        <span class="text-textMuted">Target Menikah</span>
+                        <span class="font-bold text-white"><span id="an-wed-yrs-val">3</span> thn lagi</span>
+                      </div>
+                      <input id="an-wed-yrs" type="range" min="1" max="15" value="3" oninput="calcAdditionalNeeds()" />
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-[11px]">
+                        <span class="text-textMuted">Inflasi/Thn</span>
+                        <span class="font-bold text-amber-400"><span id="an-wed-inf-val">6</span>%</span>
+                      </div>
+                      <input id="an-wed-inf" type="range" min="0" max="15" step="0.5" value="6" oninput="calcAdditionalNeeds()" />
+                    </div>
+                  </div>
+                  <div class="flex justify-between items-center bg-surface2/60 rounded-lg px-3 py-2 text-[11px]">
+                    <span class="text-textMuted">Estimasi Biaya Menikah Nanti:</span>
+                    <span id="an-wed-fv" class="font-bold text-amber-400">Rp 0</span>
+                  </div>
                 </div>
               </div>
-              <input id="y-salary-now" type="range" min="3000000" max="500000000" step="1000000" value="8000000" oninput="onYoungSalarySlider(this.value)" />
-            </div>
-            <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="text-textMuted">Target Income Mapan / Bln</span>
-                <div class="flex items-center bg-[#1A1A1A] border border-emerald-500/40 rounded-lg px-2.5 py-1">
-                  <span class="text-[11px] text-emerald-400 mr-1">Rp</span>
-                  <input id="y-income-target-input" type="text" inputmode="numeric" value="50.000.000" oninput="onYoungIncomeTargetText(this.value)" onblur="this.value = formatThousands(state.youngIncomeTarget)" class="w-24 sm:w-28 text-right bg-transparent text-xs sm:text-sm font-bold text-white outline-none" />
+
+              <!-- 2. Traveling & 3. Kendaraan -->
+              <div class="bg-base border border-borderSubtle rounded-xl p-4 space-y-4">
+                <!-- Traveling -->
+                <div class="space-y-2 pb-3 border-b border-borderSubtle">
+                  <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input id="an-chk-travel" type="checkbox" checked onchange="calcAdditionalNeeds()" class="accent-emerald-500 w-4 h-4 rounded" />
+                      <span class="text-xs sm:text-sm font-bold text-white">2. Biaya Traveling Tahunan</span>
+                    </label>
+                    <span id="an-travel-monthly" class="text-xs font-bold text-emerald-400">Rp 0/bln</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-textMuted">Budget Traveling / Tahun</span>
+                    <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2 py-1">
+                      <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
+                      <input id="an-travel-cost" type="text" inputmode="numeric" value="24.000.000" oninput="onAnText('travelAnnual', this)" onblur="this.value = formatThousands(state.an.travelAnnual)" class="w-24 text-right bg-transparent text-xs font-bold text-white outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Kendaraan -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input id="an-chk-vehicle" type="checkbox" checked onchange="calcAdditionalNeeds()" class="accent-emerald-500 w-4 h-4 rounded" />
+                      <span class="text-xs sm:text-sm font-bold text-white">3. Cicilan Kendaraan</span>
+                    </label>
+                    <span id="an-vehicle-monthly" class="text-xs font-bold text-emerald-400">Rp 0/bln</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-textMuted">Cicilan Kendaraan / Bulan</span>
+                    <div class="flex items-center bg-[#1A1A1A] border border-zinc-700 rounded-lg px-2 py-1">
+                      <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
+                      <input id="an-vehicle-cost" type="text" inputmode="numeric" value="4.000.000" oninput="onAnText('vehicleMonthly', this)" onblur="this.value = formatThousands(state.an.vehicleMonthly)" class="w-24 text-right bg-transparent text-xs font-bold text-white outline-none" />
+                    </div>
+                  </div>
                 </div>
               </div>
-              <input id="y-income-target" type="range" min="15000000" max="500000000" step="5000000" value="50000000" oninput="onYoungIncomeTargetSlider(this.value)" />
-            </div>
-          </div>
 
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs sm:text-sm">
-              <span class="text-textMuted">Asumsi Kenaikan Gaji Tahunan di Kantor</span>
-              <span id="y-raise-val" class="font-bold text-amber-400">7% / thn</span>
-            </div>
-            <input id="y-raise" type="range" min="3" max="15" step="0.5" value="7" oninput="calcCareerYoung()" />
-          </div>
+              <!-- 4. Beli Rumah (Full width) -->
+              <div class="md:col-span-2 bg-base border border-borderSubtle rounded-xl p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="an-chk-house" type="checkbox" checked onchange="calcAdditionalNeeds()" class="accent-emerald-500 w-4 h-4 rounded" />
+                    <span class="text-xs sm:text-sm font-bold text-white">4. Beli Rumah (DP &amp; Cicilan KPR)</span>
+                  </label>
+                  <span id="an-house-monthly" class="text-xs font-bold text-emerald-400">Rp 0/bln</span>
+                </div>
 
-          <!-- Reality Output Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-            <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
-              <div class="text-[11px] text-textMuted">Sisa Waktu</div>
-              <div id="y-out-years" class="text-lg font-bold text-textPrimary mt-1">10 Thn</div>
-            </div>
-            <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
-              <div class="text-[11px] text-textMuted">Proyeksi Gaji di Usia <span id="y-label-age-target">40</span> Thn</div>
-              <div id="y-out-proj" class="text-lg font-bold text-textPrimary mt-1">Rp 0</div>
-            </div>
-            <div class="bg-red-950/30 border border-red-500/40 rounded-xl p-3.5">
-              <div class="text-[11px] text-red-400 font-semibold">GAP INCOME / BLN</div>
-              <div id="y-out-gap" class="text-lg font-extrabold text-red-400 mt-1">-Rp 0</div>
-            </div>
-            <div class="bg-amber-950/25 border border-amber-500/40 rounded-xl p-3.5">
-              <div class="text-[11px] text-amber-400 font-semibold">Kenaikan Gaji/Tahun yang Dibutuhkan</div>
-              <div id="y-out-req-raise" class="text-lg font-extrabold text-amber-400 mt-1">0% / thn</div>
-              <p class="text-[10px] text-amber-200/75 mt-1 leading-snug">Atau cari perusahaan/kantor yang berani memberikan jaminan kenaikan gaji sebesar ini setiap tahunnya.</p>
-            </div>
-          </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div class="bg-[#1A1A1A] border border-zinc-700 rounded-lg p-2.5 space-y-1">
+                    <label class="text-[11px] text-textMuted block">Harga Rumah</label>
+                    <div class="flex items-center">
+                      <span class="text-[11px] text-zinc-400 mr-1">Rp</span>
+                      <input id="an-house-price" type="text" inputmode="numeric" value="800.000.000" oninput="onAnText('housePrice', this)" onblur="this.value = formatThousands(state.an.housePrice)" class="w-full bg-transparent text-xs sm:text-sm font-bold text-white outline-none" />
+                    </div>
+                  </div>
+                  <div class="space-y-1 bg-surface2/40 rounded-lg p-2.5">
+                    <div class="flex justify-between text-[11px]">
+                      <span class="text-textMuted">DP Rumah</span>
+                      <span class="font-bold text-white"><span id="an-dp-pct-val">20</span>%</span>
+                    </div>
+                    <input id="an-dp-pct" type="range" min="10" max="50" step="5" value="20" oninput="calcAdditionalNeeds()" />
+                  </div>
+                  <div class="space-y-1 bg-surface2/40 rounded-lg p-2.5">
+                    <div class="flex justify-between text-[11px]">
+                      <span class="text-textMuted">Tenor KPR</span>
+                      <span class="font-bold text-white"><span id="an-kpr-tenor-val">15</span> thn</span>
+                    </div>
+                    <input id="an-kpr-tenor" type="range" min="5" max="25" step="1" value="15" oninput="calcAdditionalNeeds()" />
+                  </div>
+                  <div class="space-y-1 bg-surface2/40 rounded-lg p-2.5">
+                    <div class="flex justify-between text-[11px]">
+                      <span class="text-textMuted">Bunga KPR</span>
+                      <span class="font-bold text-amber-400"><span id="an-kpr-rate-val">8,0</span>%</span>
+                    </div>
+                    <input id="an-kpr-rate" type="range" min="4" max="14" step="0.5" value="8" oninput="calcAdditionalNeeds()" />
+                  </div>
+                </div>
 
-          <!-- CTA to Step 2 -->
-          <button onclick="setYoungStep(2)" class="no-print w-full py-3 rounded-xl bg-textPrimary hover:bg-zinc-200 text-sm font-bold text-base transition-all">
-            Lanjut ke Simulasi Berbisnis →
-          </button>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  <div class="bg-surface2/60 rounded-lg px-3 py-2">
+                    <div class="text-[10px] text-textMuted">Nominal DP yang Harus Disiapkan</div>
+                    <div id="an-out-dp" class="text-xs sm:text-sm font-bold text-white mt-0.5">Rp 160.000.000</div>
+                  </div>
+                  <div class="bg-surface2/60 rounded-lg px-3 py-2">
+                    <div class="text-[10px] text-textMuted">Lama Kumpul DP (asumsi 30% gaji skrg)</div>
+                    <div id="an-out-dp-time" class="text-xs sm:text-sm font-bold text-amber-400 mt-0.5">5,6 Tahun</div>
+                  </div>
+                  <div class="bg-surface2/60 rounded-lg px-3 py-2">
+                    <div class="text-[10px] text-textMuted">Estimasi Cicilan KPR / Bulan</div>
+                    <div id="an-out-kpr-pmt" class="text-xs sm:text-sm font-bold text-white mt-0.5">Rp 6.116.000</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Average / Summary Ideal Salary vs Current Salary -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="bg-base border border-borderSubtle rounded-xl p-4">
+                <div class="text-[11px] text-textMuted">Total Komitmen Additional Needs / Bln</div>
+                <div id="an-out-total-commit" class="text-lg sm:text-xl font-bold text-white mt-1">Rp 0</div>
+                <div class="text-[10px] text-textMuted mt-0.5">Gabungan Nikah + Travel + Kendaraan + KPR</div>
+              </div>
+              <div class="bg-base border border-emerald-500/40 rounded-xl p-4">
+                <div class="text-[11px] text-emerald-400 font-semibold">Gaji Ideal yang Harus Dimiliki / Bln</div>
+                <div id="an-out-ideal-salary" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">Rp 0</div>
+                <div class="text-[10px] text-textMuted mt-0.5">Rasio sehat: komitmen maks. 50% dari gaji</div>
+              </div>
+              <div class="bg-red-950/30 border border-red-500/40 rounded-xl p-4">
+                <div class="text-[11px] text-red-400 font-semibold">GAP GAJI SAAT INI / BLN</div>
+                <div id="an-out-salary-gap" class="text-lg sm:text-xl font-extrabold text-red-400 mt-1">-Rp 0</div>
+                <div class="text-[10px] text-red-300/80 mt-0.5">Kekurangan dari gaji sekarang</div>
+              </div>
+            </div>
+
+            <!-- CTA to Step 2 -->
+            <button onclick="setYoungStep(2)" class="no-print w-full py-3 rounded-xl bg-textPrimary hover:bg-zinc-200 text-sm font-bold text-base transition-all">
+              Lanjut ke Simulasi Berbisnis →
+            </button>
+          </div>
         </div>
 
         <!-- SUB-TAB 2: SIMULASI BERBISNIS -->
@@ -1209,9 +1441,9 @@
           <div id="y-personal-controls" class="bg-base border border-borderSubtle rounded-xl p-4 space-y-2">
             <div class="flex justify-between text-xs sm:text-sm">
               <span class="text-textMuted">Target Omset ALP Personal / Tahun</span>
-              <span id="y-pers-alp-val" class="font-bold text-emerald-400">Rp 1,0 M</span>
+              <span id="y-pers-alp-val" class="font-bold text-emerald-400">Rp 300,0 jt</span>
             </div>
-            <input id="y-pers-alp" class="slider-emerald" type="range" min="300000000" max="6000000000" step="100000000" value="1000000000" oninput="calcCareerYoung()" />
+            <input id="y-pers-alp" class="slider-emerald" type="range" min="300000000" max="6000000000" step="100000000" value="300000000" oninput="calcCareerYoung()" />
           </div>
 
           <!-- Agency Controls (Hidden by default) -->
@@ -1252,16 +1484,14 @@
             </div>
           </div>
 
-          <!-- Accordion: Bedah Rumus Komisi & OR -->
+          <!-- Accordion: Bedah Rumus Komisi & OR (Personal Sales + Disclaimer) -->
           <div class="border border-borderSubtle rounded-xl overflow-hidden">
             <button onclick="toggleFormulaAccordion()" class="w-full px-4 py-3 bg-base flex items-center justify-between text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary">
               <span>Bedah Rumus Komisi &amp; OR (Transparansi Asumsi)</span>
               <span id="formula-chevron">+</span>
             </button>
             <div id="formula-body" class="hidden px-4 py-3.5 bg-surface2/50 text-xs text-textMuted space-y-2 leading-relaxed border-t border-borderSubtle">
-              <p><strong class="text-textPrimary">1. Komisi Pribadi (Thn 1–2):</strong> <span id="f-base-comm">20,00%</span> × ALP Pribadi / 12 bulan (dibayar 24 bulan).</p>
-              <p><strong class="text-textPrimary">2. OR Unit (Thn 1+):</strong> 55% × Base Commission (<span id="f-or-unit">11,00%</span>) × (Rekrut × ALP) / 12 bulan (akumulasi tahun berjalan + tahun sebelumnya mulai Thn ke-2), dikalikan <em>Tingkat Realisasi Tim</em>.</p>
-              <p><strong class="text-textPrimary">3. OR Generasi 1–8 (Thn 2+):</strong> 20% × Base Commission (<span id="f-or-gen">4,00%</span>) × (Jumlah BP Gen 1–8 × Omset Unit) / 12 bulan, dikalikan <em>Tingkat Realisasi Tim</em> agar mencerminkan churn realistis di lapangan.</p>
+              <p><strong class="text-textPrimary">Personal Sales (Penjualan Pribadi):</strong> Tahun ke-1 menerima Komisi Pribadi (<span id="f-base-comm">20,00%</span> × ALP / 12 bln, dibayar 24 bln). Setelah mencapai target 300 jt ALP di Tahun ke-1, mulai Tahun ke-2 setiap penjualan pribadi juga menerima <strong class="text-white">OR Unit</strong> (55% × Base Commission = <span id="f-or-unit">11,00%</span>) dengan akumulasi tahun berjalan + tahun sebelumnya mulai Tahun ke-3 (tanpa OR Generasi).</p>
               <p class="text-[11px] text-amber-400/90 pt-1">*Disclaimer: Simulasi ini bersifat edukatif. Hasil aktual bergantung pada konsistensi aktivitas, kualitas rekrutmen, dan persistensi polis.</p>
             </div>
           </div>
@@ -1270,7 +1500,6 @@
 
       <!-- SUB-MODE 2B: FASE 35-55 (SENIOR / TIME CRUNCH) -->
       <div id="career-senior" class="hidden space-y-5">
-        <!-- 2 Separate Sub-tabs inside Fase 35-55 (Mirroring Fase 20-34) -->
         <div class="no-print grid grid-cols-2 bg-base p-1 rounded-xl border border-borderSubtle gap-1">
           <button onclick="setSeniorStep(1)" id="sstep-btn-1" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all">
             1. Analisis Time Crunch
@@ -1345,7 +1574,6 @@
             </div>
           </div>
 
-          <!-- Senior Output Cards -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div class="bg-base border border-borderSubtle rounded-xl p-3.5">
               <div class="text-[11px] text-textMuted">Total Target Gabungan</div>
@@ -1365,27 +1593,24 @@
             </div>
           </div>
 
-          <!-- CTA to Step 2 -->
           <button onclick="setSeniorStep(2)" class="no-print w-full py-3 rounded-xl bg-textPrimary hover:bg-zinc-200 text-sm font-bold text-base transition-all">
             Lanjut ke Solusi Cashflow Tambahan →
           </button>
         </div>
 
-        <!-- SUB-TAB 2: SOLUSI CASHFLOW TAMBAHAN (MIRRORS FASE 20-34) -->
+        <!-- SUB-TAB 2: SOLUSI CASHFLOW TAMBAHAN -->
         <div id="career-senior-step2" class="hidden card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Langkah 2 · Solusi Cashflow Tambahan</span>
               <h3 class="text-base sm:text-lg font-bold text-textPrimary mt-0.5">Simulasi Berbisnis (Menutup Defisit Bulanan)</h3>
             </div>
-            <!-- Default Personal Sales FIRST, then Agency Builder -->
             <div class="no-print inline-flex bg-base p-1 rounded-xl border border-borderSubtle self-start">
               <button onclick="setSeniorPath('personal')" id="spath-personal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-textPrimary text-base">Personal Sales</button>
               <button onclick="setSeniorPath('agency')" id="spath-agency" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted">Agency Builder</button>
             </div>
           </div>
 
-          <!-- Base Commission Selector (Synced 20% vs 23.25%) -->
           <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-base border border-borderSubtle rounded-xl px-4 py-2.5">
             <span class="text-xs font-semibold text-textMuted">Base Commission</span>
             <div class="inline-flex bg-surface p-1 rounded-lg border border-borderSubtle gap-1">
@@ -1394,7 +1619,6 @@
             </div>
           </div>
 
-          <!-- Personal Sales Controls (Default visible) -->
           <div id="s-personal-controls" class="bg-base border border-borderSubtle rounded-xl p-4 space-y-2">
             <div class="flex justify-between text-xs sm:text-sm">
               <span class="text-textMuted">Target Omset ALP Personal / Tahun</span>
@@ -1403,7 +1627,6 @@
             <input id="s-pers-alp" class="slider-emerald" type="range" min="300000000" max="6000000000" step="100000000" value="1000000000" oninput="calcCareerSenior()" />
           </div>
 
-          <!-- Agency Controls (Hidden by default) -->
           <div id="s-agency-controls" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-base border border-borderSubtle rounded-xl p-3.5 space-y-1.5">
               <div class="flex justify-between text-xs">
@@ -1428,13 +1651,11 @@
             </div>
           </div>
 
-          <!-- Milestone Badge -->
           <div id="s-milestone-badge" class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex items-center gap-3">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
             <p id="s-milestone-text" class="text-xs sm:text-sm font-semibold text-emerald-300">Menghitung solusi...</p>
           </div>
 
-          <!-- Line Chart -->
           <div class="bg-base border border-borderSubtle rounded-xl p-3 sm:p-4">
             <div class="h-64 sm:h-72 w-full">
               <canvas id="chart-career-senior"></canvas>
@@ -1468,15 +1689,15 @@
     // STATE & CONFIGURATION
     // =========================================================================
     const state = {
-      appMode: 'proteksi',       // 'proteksi' | 'karier'
-      proteksiTab: 1,            // 1 | 2 | 3
-      needsSubTab: 'living',     // 'living' | 'retirement' | 'education'
-      careerSubMode: 'young',    // 'young' | 'senior'
-      youngStep: 1,              // 1 (Realita) | 2 (Simulasi Berbisnis)
-      youngPath: 'personal',     // 'personal' (default) | 'agency'
-      seniorStep: 1,             // 1 (Time Crunch) | 2 (Solusi Cashflow)
-      seniorPath: 'personal',    // 'personal' (default) | 'agency'
-      baseCommission: 0.20,      // 0.20 (default) | 0.2325
+      appMode: 'proteksi',
+      proteksiTab: 1,
+      needsSubTab: 'living',
+      careerSubMode: 'young',
+      youngStep: 1,
+      youngPath: 'personal',
+      seniorStep: 1,
+      seniorPath: 'personal',
+      baseCommission: 0.20,
 
       participantName: '',
       participantAge: 30,
@@ -1495,7 +1716,7 @@
         { id: 1, name: 'Anak 1', ageNow: 3, ageTarget: 18, costNow: 250000000 }
       ],
 
-      // Tab 1 New Modules (LCP v2)
+      // Tab 1 Extended Modules
       liabilities: {
         usaha: 500000000,
         cc: 50000000,
@@ -1507,7 +1728,7 @@
 
       inhNpop: 3000000000,
       inhNpoptkp: 300000000,
-      funeralType: 'muslim', // 'muslim' | 'nonmuslim'
+      funeralType: 'muslim',
       inhGrandTotal: 0,
 
       multAsset: 5000000000,
@@ -1515,7 +1736,7 @@
 
       summaryChecks: {
         living: true,
-        livingMode: '5yr', // '3yr' | '5yr'
+        livingMode: '5yr',
         retirement: false,
         education: false,
         liabilities: true,
@@ -1524,18 +1745,24 @@
       },
       summaryTotal: 0,
 
-      // Active Target passed across Tab 1 -> 2 -> 3
       activeTargetLabel: 'Biaya Hidup 5 Thn',
       activeTargetAmount: 0,
 
-      // Tab 2 & 3 shared
-      instMode: 'saving', // 'saving' | 'time'
+      instMode: 'saving',
       monthlySavingAbility: 5000000,
       selectedRiskInstrumentId: 'deposito',
 
       // Career Young editable amounts
       youngSalaryNow: 8000000,
       youngIncomeTarget: 50000000,
+
+      // Additional Needs (Fase 20-34 Step 1)
+      an: {
+        wedCost: 150000000,
+        travelAnnual: 24000000,
+        vehicleMonthly: 4000000,
+        housePrice: 800000000
+      },
 
       // Career Senior editable amounts
       seniorRetTarget: 3000000000,
@@ -1591,6 +1818,14 @@
       return Math.round(Math.max(0, num)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
+    function exportPDF() {
+      const dateEl = document.getElementById('print-date');
+      if (dateEl) {
+        dateEl.textContent = 'Tanggal: ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      window.print();
+    }
+
     // =========================================================================
     // NAVIGATION & PARTICIPANT SYNC
     // =========================================================================
@@ -1602,7 +1837,6 @@
       document.getElementById('section-karier').classList.toggle('hidden', isProt);
       document.getElementById('sticky-target-bar').classList.toggle('hidden', !isProt);
 
-      // Hide Proteksi desktop & mobile navs completely on all viewports when in Karier mode
       const deskNav = document.getElementById('proteksi-desktop-nav');
       deskNav.classList.toggle('md:block', isProt);
       deskNav.classList.toggle('hidden', !isProt);
@@ -1658,8 +1892,8 @@
         if (!btn) return;
         if (s === 'summary') {
           btn.className = s === sub
-            ? 'flex-1 min-w-[115px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-base'
-            : 'flex-1 min-w-[115px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10';
+            ? 'flex-1 min-w-[95px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all bg-emerald-500 text-base'
+            : 'flex-1 min-w-[95px] py-2 px-2.5 rounded-xl text-xs font-bold transition-all border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10';
         } else {
           btn.className = s === sub
             ? 'flex-1 min-w-[100px] py-2 px-2.5 rounded-xl text-xs font-semibold transition-all bg-textPrimary text-base'
@@ -1695,12 +1929,10 @@
       state.participantAge = age;
       updateParticipant();
 
-      // Sync to Retirement
       const retAgeEl = document.getElementById('ret-age-now');
       if (retAgeEl) retAgeEl.value = Math.min(70, age);
       calcRetirement();
 
-      // Sync to Career modes (both Young & Senior)
       const yAge = Math.max(18, Math.min(70, age));
       const yAgeEl = document.getElementById('y-age-now');
       const yTargetEl = document.getElementById('y-age-target');
@@ -1717,7 +1949,6 @@
         if (state.careerSubMode === 'young') calcCareerYoung();
         else calcCareerSenior();
       } else {
-        // Keep values synced silently
         const yVal = document.getElementById('y-age-now-val');
         const sVal = document.getElementById('s-age-now-val');
         if (yVal) yVal.textContent = yAge;
@@ -1743,6 +1974,9 @@
       setProteksiTab(2);
     }
 
+    // =========================================================================
+    // TAB 1A: BIAYA HIDUP
+    // =========================================================================
     function toggleExpenseBreakdown() {
       state.breakdownOpen = !state.breakdownOpen;
       document.getElementById('expense-simple-box').classList.toggle('hidden', state.breakdownOpen);
@@ -1815,7 +2049,6 @@
       const r = state.livingInflation / 100;
       document.getElementById('living-inf-display').textContent = state.livingInflation.toFixed(2).replace('.', ',') + '%';
 
-      // Sum of annual living expenses compounded year by year
       let sum3 = 0, sum5 = 0;
       for (let y = 0; y < 5; y++) {
         const annual = m * 12 * Math.pow(1 + r, y);
@@ -1839,7 +2072,7 @@
     }
 
     // =========================================================================
-    // TAB 1B: DANA PENSIUN
+    // TAB 1B: PENSION FUND
     // =========================================================================
     function onRetAgeNowChange(val) {
       document.getElementById('input-participant-age').value = val;
@@ -1875,7 +2108,7 @@
     }
 
     // =========================================================================
-    // TAB 1C: DANA PENDIDIKAN ANAK (MULTI-ANAK UP TO 5)
+    // TAB 1C: DANA PENDIDIKAN ANAK
     // =========================================================================
     function addChild() {
       if (state.children.length >= 5) return;
@@ -1992,7 +2225,7 @@
     }
 
     // =========================================================================
-    // TAB 1D: LIABILITIES (HUTANG / KEWAJIBAN)
+    // TAB 1D: LIABILITIES
     // =========================================================================
     function onLiabInput(key, el) {
       state.liabilities[key] = parseDigits(el.value);
@@ -2049,7 +2282,6 @@
       const adminCost = npop * (adminRate / 100);
       const transferTotal = bphtb + adminCost;
 
-      // Funeral Fee + Inflation
       const funBase = state.funeralType === 'muslim' ? 100000000 : 150000000;
       const funYears = parseInt(document.getElementById('fun-years').value, 10) || 0;
       const funInf = (parseFloat(document.getElementById('fun-inf').value) || 0) / 100;
@@ -2072,7 +2304,7 @@
     }
 
     // =========================================================================
-    // TAB 1F: ASSET MULTIPLICATION (CERMIN ASET)
+    // TAB 1F: ASSET MULTIPLICATION
     // =========================================================================
     function onMultAssetSlider(val) {
       state.multAsset = parseFloat(val) || 0;
@@ -2112,7 +2344,7 @@
     }
 
     // =========================================================================
-    // TAB 1G: TOTALAN / CHECKLIST KEBUTUHAN GABUNGAN
+    // TAB 1G: TOTAL CHECKLIST
     // =========================================================================
     function toggleSummaryItem(key) {
       state.summaryChecks[key] = !state.summaryChecks[key];
@@ -2219,7 +2451,7 @@
     }
 
     // =========================================================================
-    // FINANCIAL MATH HELPERS (TAB 2 & TAB 3)
+    // FINANCIAL MATH HELPERS
     // =========================================================================
     function calcPMT(targetFV, annualRatePct, years) {
       const n = Math.max(1, Math.round(years * 12));
@@ -2227,6 +2459,14 @@
       if (r <= 0) return targetFV / n;
       const factor = (Math.pow(1 + r, n) - 1) / r;
       return targetFV / factor;
+    }
+
+    function calcLoanPMT(principal, annualRatePct, years) {
+      const n = Math.max(1, Math.round(years * 12));
+      const r = (annualRatePct / 100) / 12;
+      if (principal <= 0) return 0;
+      if (r <= 0) return principal / n;
+      return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
     }
 
     function calcNPERMonths(targetFV, monthlyPmt, annualRatePct) {
@@ -2471,7 +2711,6 @@
       document.getElementById('prompt-month').textContent = 'Bulan ke-' + riskMonth;
       document.getElementById('prompt-gap').textContent = formatRp(gap);
 
-      // Render compact visual timeline (up to 12 nodes)
       const tl = document.getElementById('risk-timeline');
       if (tl) {
         const nodes = [];
@@ -2522,12 +2761,18 @@
     }
 
     function calcPersonalSalesMonthly(alpAnnual, yearIdx, baseComm) {
-      // Year 1: 1st year commission + bonus scale; Year 2+: renewal/24-month overlap + persistency bonus
-      const scale = baseComm / 0.2325;
-      const base = alpAnnual / 1000000000;
-      const factors = [30031250, 60062500, 66520833.33, 72979166.67, 79437500];
-      const f = factors[Math.min(yearIdx - 1, factors.length - 1)];
-      return f * base * scale;
+      const commCurr = (alpAnnual * baseComm) / 12;
+      const commPrev = yearIdx >= 2 ? (alpAnnual * baseComm) / 12 : 0;
+
+      let orUnit = 0;
+      if (alpAnnual >= 300000000 && yearIdx >= 2) {
+        const orUnitRate = 0.55 * baseComm;
+        const orCurr = (alpAnnual * orUnitRate) / 12;
+        const orPrev = yearIdx >= 3 ? (alpAnnual * orUnitRate) / 12 : 0;
+        orUnit = orCurr + orPrev;
+      }
+
+      return commCurr + commPrev + orUnit;
     }
 
     function calcAgencyMonthly(rekrut, alpPerPerson, realizationPct, yearIdx, baseComm) {
@@ -2536,14 +2781,10 @@
       const orGenRate = 0.20 * baseComm;
       const unitOmset = rekrut * alpPerPerson;
 
-      // Personal commission paid for 24 months (Years 1 & 2)
       const personalComm = yearIdx <= 2 ? (alpPerPerson * baseComm) / 12 : 0;
-
-      // OR Unit (current year + previous year starting Year 2)
       const orUnitCurr = ((unitOmset * orUnitRate) / 12) * real;
       const orUnitPrev = yearIdx >= 2 ? ((unitOmset * orUnitRate) / 12) * real : 0;
 
-      // OR Generation 1-8 (current year + previous year starting Year 3)
       const bpCurr = bpGen1to8(rekrut, yearIdx - 1);
       const bpPrev = bpGen1to8(rekrut, yearIdx - 2);
       const orGenCurr = ((bpCurr * unitOmset * orGenRate) / 12) * real;
@@ -2587,17 +2828,15 @@
 
       const fBase = document.getElementById('f-base-comm');
       const fUnit = document.getElementById('f-or-unit');
-      const fGen = document.getElementById('f-or-gen');
       if (fBase) fBase.textContent = (rate * 100).toFixed(2).replace('.', ',') + '%';
       if (fUnit) fUnit.textContent = (rate * 0.55 * 100).toFixed(2).replace('.', ',') + '%';
-      if (fGen) fGen.textContent = (rate * 0.20 * 100).toFixed(2).replace('.', ',') + '%';
 
       if (state.careerSubMode === 'young') calcCareerYoung();
       else calcCareerSenior();
     }
 
     // =========================================================================
-    // CAREER FASE 20-34 (INCOME GAP)
+    // CAREER FASE 20-34 (INCOME GAP + ADDITIONAL NEEDS)
     // =========================================================================
     function setYoungStep(step) {
       state.youngStep = step;
@@ -2610,6 +2849,7 @@
         ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
         : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
       if (step === 2) calcCareerYoung();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setYoungPath(path) {
@@ -2661,6 +2901,76 @@
       calcCareerYoung();
     }
 
+    function onAnText(key, el) {
+      state.an[key] = parseDigits(el.value);
+      calcAdditionalNeeds();
+    }
+
+    function calcAdditionalNeeds() {
+      const salaryNow = Math.max(1, state.youngSalaryNow);
+
+      // 1. Menikah
+      const chkWed = document.getElementById('an-chk-wedding')?.checked;
+      const wedYrs = parseInt(document.getElementById('an-wed-yrs')?.value, 10) || 3;
+      const wedInf = parseFloat(document.getElementById('an-wed-inf')?.value) || 0;
+      const wedFV = state.an.wedCost * Math.pow(1 + wedInf / 100, wedYrs);
+      const wedMonthly = wedFV / (wedYrs * 12);
+
+      document.getElementById('an-wed-yrs-val').textContent = wedYrs;
+      document.getElementById('an-wed-inf-val').textContent = wedInf.toFixed(1).replace('.', ',');
+      document.getElementById('an-wed-fv').textContent = formatRp(wedFV);
+      document.getElementById('an-wed-monthly').textContent = chkWed ? formatRpCompact(wedMonthly) + '/bln' : 'Nonaktif';
+
+      // 2. Traveling
+      const chkTravel = document.getElementById('an-chk-travel')?.checked;
+      const travelMonthly = state.an.travelAnnual / 12;
+      document.getElementById('an-travel-monthly').textContent = chkTravel ? formatRpCompact(travelMonthly) + '/bln' : 'Nonaktif';
+
+      // 3. Kendaraan
+      const chkVehicle = document.getElementById('an-chk-vehicle')?.checked;
+      const vehicleMonthly = state.an.vehicleMonthly;
+      document.getElementById('an-vehicle-monthly').textContent = chkVehicle ? formatRpCompact(vehicleMonthly) + '/bln' : 'Nonaktif';
+
+      // 4. Beli Rumah (DP + KPR)
+      const chkHouse = document.getElementById('an-chk-house')?.checked;
+      const dpPct = parseInt(document.getElementById('an-dp-pct')?.value, 10) || 20;
+      const kprTenor = parseInt(document.getElementById('an-kpr-tenor')?.value, 10) || 15;
+      const kprRate = parseFloat(document.getElementById('an-kpr-rate')?.value) || 8;
+
+      const dpAmount = state.an.housePrice * (dpPct / 100);
+      const loanPrincipal = Math.max(0, state.an.housePrice - dpAmount);
+      const kprMonthly = calcLoanPMT(loanPrincipal, kprRate, kprTenor);
+
+      // Asumsi 30% gaji sekarang disisihkan untuk kumpul DP
+      const dpSavePerMonth = salaryNow * 0.30;
+      const dpMonths = dpSavePerMonth > 0 ? dpAmount / dpSavePerMonth : Infinity;
+      const dpYears = dpMonths / 12;
+
+      document.getElementById('an-dp-pct-val').textContent = dpPct;
+      document.getElementById('an-kpr-tenor-val').textContent = kprTenor;
+      document.getElementById('an-kpr-rate-val').textContent = kprRate.toFixed(1).replace('.', ',');
+      document.getElementById('an-out-dp').textContent = formatRp(dpAmount);
+      document.getElementById('an-out-dp-time').textContent = isFinite(dpYears)
+        ? (dpYears < 1 ? `${Math.ceil(dpMonths)} Bulan` : `${dpYears.toFixed(1).replace('.', ',')} Tahun`)
+        : '-';
+      document.getElementById('an-out-kpr-pmt').textContent = formatRp(kprMonthly);
+      document.getElementById('an-house-monthly').textContent = chkHouse ? formatRpCompact(kprMonthly) + '/bln' : 'Nonaktif';
+
+      // Total Komitmen Bulanan & Ideal Salary (asumsi komitmen maksimal 50% dari gaji agar biaya hidup sehat)
+      const totalCommit =
+        (chkWed ? wedMonthly : 0) +
+        (chkTravel ? travelMonthly : 0) +
+        (chkVehicle ? vehicleMonthly : 0) +
+        (chkHouse ? kprMonthly : 0);
+
+      const idealSalary = totalCommit * 2;
+      const salaryGap = Math.max(0, idealSalary - salaryNow);
+
+      document.getElementById('an-out-total-commit').textContent = formatRp(totalCommit);
+      document.getElementById('an-out-ideal-salary').textContent = formatRp(idealSalary);
+      document.getElementById('an-out-salary-gap').textContent = salaryGap > 0 ? '-' + formatRp(salaryGap) : 'Tercapai ✓';
+    }
+
     function toggleFormulaAccordion() {
       const body = document.getElementById('formula-body');
       const chev = document.getElementById('formula-chevron');
@@ -2694,8 +3004,11 @@
       document.getElementById('y-out-gap').textContent = gap > 0 ? '-' + formatRpCompact(gap) : 'Tercapai ✓';
       document.getElementById('y-out-req-raise').textContent = Math.max(0, reqRaise).toFixed(1).replace('.', ',') + '% / thn';
 
-      // Step 2: Business Simulation (5-year horizon or up to yearsLeft, capped at 6 yrs for clarity)
-      const persAlp = parseFloat(document.getElementById('y-pers-alp').value) || 1000000000;
+      // Sync Additional Needs with updated salaryNow
+      calcAdditionalNeeds();
+
+      // Step 2: Business Simulation
+      const persAlp = parseFloat(document.getElementById('y-pers-alp').value) || 300000000;
       const rekrut = parseInt(document.getElementById('y-rekrut').value, 10) || 3;
       const alp = parseFloat(document.getElementById('y-alp').value) || 300000000;
       const real = parseInt(document.getElementById('y-real').value, 10) || 30;
@@ -2801,6 +3114,7 @@
         ? 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-surface2 text-textPrimary border border-zinc-700 transition-all'
         : 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-textMuted hover:text-textPrimary transition-all';
       if (step === 2) calcCareerSenior();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setSeniorPath(path) {
@@ -2833,7 +3147,7 @@
       state.seniorRetTarget = num;
       const sl = document.getElementById('s-ret-target');
       sl.max = num > 15000000000 ? Math.ceil(num / 5000000000) * 5000000000 : 15000000000;
-      sl.value = num;
+      sl.value = Math.max(0, num);
       calcCareerSenior();
     }
 
@@ -2847,8 +3161,8 @@
       const num = parseDigits(val);
       state.seniorEduTarget = num;
       const sl = document.getElementById('s-edu-target');
-      sl.max = num > 5000000000 ? Math.ceil(num / 1000000000) * 1000000000 : 5000000000;
-      sl.value = num;
+      sl.max = num > 5000000000 ? Math.ceil(num / 2000000000) * 2000000000 : 5000000000;
+      sl.value = Math.max(0, num);
       calcCareerSenior();
     }
 
@@ -2874,9 +3188,10 @@
     }
 
     function onSeniorReturnText(val) {
-      const num = Math.max(0, Math.min(100, parseFloat(val) || 0));
-      state.seniorReturnRate = num;
-      document.getElementById('s-return').value = Math.min(25, num);
+      state.seniorReturnRate = Math.max(0, parseFloat(val) || 0);
+      const sl = document.getElementById('s-return');
+      sl.max = Math.max(25, Math.ceil(state.seniorReturnRate / 5) * 5);
+      sl.value = state.seniorReturnRate;
       calcCareerSenior();
     }
 
@@ -2902,10 +3217,10 @@
 
       document.getElementById('s-out-total-target').textContent = formatRpCompact(totalTarget);
       document.getElementById('s-out-proj').textContent = formatRpCompact(projFV);
-      document.getElementById('s-out-shortfall').textContent = shortfall > 0 ? '-' + formatRpCompact(shortfall) : 'Tercapai ✓';
+      document.getElementById('s-out-shortfall').textContent = shortfall > 0 ? '-' + formatRpCompact(shortfall) : 'Aman ✓';
       document.getElementById('s-out-deficit').textContent = deficitMonthly > 0 ? formatRpCompact(deficitMonthly) : 'Rp 0';
 
-      // Step 2: Extra Cashflow Business Simulation
+      // Step 2: Business Solution Chart
       const persAlp = parseFloat(document.getElementById('s-pers-alp').value) || 1000000000;
       const rekrut = parseInt(document.getElementById('s-rekrut').value, 10) || 2;
       const alp = parseFloat(document.getElementById('s-alp').value) || 300000000;
@@ -2920,7 +3235,7 @@
       const labels = [];
       const bizData = [];
       const deficitLine = [];
-      let coverYear = null;
+      let hitYear = null;
 
       for (let y = 1; y <= horizon; y++) {
         labels.push(`Thn ${y} (${ageNow + y} thn)`);
@@ -2929,16 +3244,16 @@
           : calcAgencyMonthly(rekrut, alp, real, y, state.baseCommission);
         bizData.push(Math.round(bizInc));
         deficitLine.push(Math.round(deficitMonthly));
-        if (coverYear === null && deficitMonthly > 0 && bizInc >= deficitMonthly) coverYear = y;
+        if (hitYear === null && bizInc >= deficitMonthly) hitYear = y;
       }
 
       const mText = document.getElementById('s-milestone-text');
       if (deficitMonthly <= 0) {
-        mText.textContent = `Tabungan Anda saat ini sudah mencukupi target. Tambahan cashflow bisnis hingga ${formatRpCompact(bizData[bizData.length - 1])}/bln bisa mempercepat masa pensiun Anda.`;
-      } else if (coverYear !== null) {
-        mText.textContent = `Defisit nabung ${formatRpCompact(deficitMonthly)}/bln tertutup penuh di Tahun ke-${coverYear} (Usia ${ageNow + coverYear} thn) lewat tambahan cashflow bisnis!`;
+        mText.textContent = 'Tabungan saat ini sudah mencukupi target. Income bisnis menjadi tambahan dana warisan & gaya hidup pensiun.';
+      } else if (hitYear !== null) {
+        mText.textContent = `Defisit nabung ${formatRpCompact(deficitMonthly)}/bln dapat tertutup penuh mulai Tahun ke-${hitYear} (Usia ${ageNow + hitYear} thn)!`;
       } else {
-        mText.textContent = `Tambahan cashflow mencapai ${formatRpCompact(bizData[bizData.length - 1])}/bln di Tahun ke-${horizon}. Sesuaikan target ALP atau rekrutmen untuk menutup penuh defisit ${formatRpCompact(deficitMonthly)}/bln.`;
+        mText.textContent = `Di Tahun ke-${horizon}, tambahan cashflow mencapai ${formatRpCompact(bizData[bizData.length - 1])}/bln dari defisit ${formatRpCompact(deficitMonthly)}/bln.`;
       }
 
       const canvas = document.getElementById('chart-career-senior');
@@ -2966,174 +3281,3 @@
               borderDash: [6, 4],
               borderWidth: 2,
               pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#D4D4D8', font: { size: 11 } } },
-            tooltip: {
-              callbacks: { label: ctx => `${ctx.dataset.label}: ${formatRpCompact(ctx.parsed.y)}` }
-            }
-          },
-          scales: {
-            x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F1F' } },
-            y: {
-              ticks: { color: '#A1A1AA', font: { size: 10 }, callback: v => formatRpCompact(v) },
-              grid: { color: '#1F1F1F' }
-            }
-          }
-        }
-      });
-    }
-
-    // =========================================================================
-    // PRINT / PDF EXPORT
-    // =========================================================================
-    function exportPDF() {
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      const dateEl = document.getElementById('print-date');
-      if (dateEl) dateEl.textContent = 'Tanggal: ' + dateStr;
-      window.print();
-    }
-
-    // =========================================================================
-    // SUPABASE AUTHENTICATION (RESTRICTED ACCESS)
-    // =========================================================================
-    const SUPABASE_URL = 'https://raoywjxsdcqjqyjyhoku.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_UUaGN5IX15eptcjXRk1fUQ_wXm8d1Ar';
-
-    let supabaseClient = null;
-
-    function isSupabaseConfigured() {
-      return (
-        SUPABASE_URL &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_URL.startsWith('https://') &&
-        !SUPABASE_URL.includes('MASUKKAN_') &&
-        !SUPABASE_ANON_KEY.includes('MASUKKAN_')
-      );
-    }
-
-    function showAuthGate(show) {
-      const gate = document.getElementById('auth-gate');
-      if (gate) gate.classList.toggle('hidden', !show);
-    }
-
-    function showLogoutBtn(show) {
-      const btn = document.getElementById('btn-logout');
-      if (!btn) return;
-      btn.classList.toggle('hidden', !show);
-      btn.classList.toggle('flex', show);
-    }
-
-    function enterPreviewMode() {
-      showAuthGate(false);
-    }
-
-    async function initAuth() {
-      if (!isSupabaseConfigured()) {
-        const notice = document.getElementById('auth-setup-notice');
-        if (notice) notice.classList.remove('hidden');
-        showAuthGate(true);
-        return;
-      }
-
-      try {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          showAuthGate(false);
-          showLogoutBtn(true);
-        } else {
-          showAuthGate(true);
-          showLogoutBtn(false);
-        }
-
-        supabaseClient.auth.onAuthStateChange((_event, newSession) => {
-          if (newSession) {
-            showAuthGate(false);
-            showLogoutBtn(true);
-          } else {
-            showAuthGate(true);
-            showLogoutBtn(false);
-          }
-        });
-      } catch (err) {
-        const errBox = document.getElementById('auth-error');
-        if (errBox) {
-          errBox.textContent = 'Gagal menghubungkan ke server autentikasi. Periksa koneksi atau konfigurasi Supabase.';
-          errBox.classList.remove('hidden');
-        }
-      }
-    }
-
-    async function handleSupabaseLogin(event) {
-      event.preventDefault();
-      const errBox = document.getElementById('auth-error');
-      const submitBtn = document.getElementById('auth-submit-btn');
-      errBox.classList.add('hidden');
-
-      if (!supabaseClient) {
-        errBox.textContent = 'Supabase URL & Anon Key belum diisi di file index.html.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Memverifikasi...';
-
-      try {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          errBox.textContent = 'Email atau password salah, atau akun belum didaftarkan oleh admin.';
-          errBox.classList.remove('hidden');
-        } else {
-          document.getElementById('auth-password').value = '';
-          showAuthGate(false);
-          showLogoutBtn(true);
-        }
-      } catch (e) {
-        errBox.textContent = 'Terjadi gangguan jaringan. Silakan coba lagi.';
-        errBox.classList.remove('hidden');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Masuk ke Kalkulator';
-      }
-    }
-
-    async function handleSupabaseLogout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
-      showAuthGate(true);
-      showLogoutBtn(false);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initAuth();
-      updateParticipant();
-      renderChildren();
-      calcLiving();
-      calcRetirement();
-      calcEducation();
-      calcLiabilities();
-      calcInheritance();
-      calcMultiplication();
-      renderSummary();
-      renderInstrumentChips();
-      renderInstruments();
-      calcRiskSim();
-      onParticipantAgeChange();
-      setNeedsSubTab('living');
-    });
-  </script>
-</body>
-</html>
