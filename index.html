@@ -3377,19 +3377,27 @@
     async function verifySessionAccess(user) {
       if (!supabaseClient || !user) return;
       try {
-        // Jika baru konfirmasi email dan metadata registrasi ada, pastikan RPC register_agent_access terpanggil
         const meta = user.user_metadata || {};
         const { data: statusCheck, error: checkErr } = await supabaseClient.rpc('check_my_access');
-        let finalStatus = checkErr ? 'approved' : statusCheck;
 
-        if (meta.kode_agen && (finalStatus === 'unauthenticated' || !finalStatus)) {
-          const { data: regStatus } = await supabaseClient.rpc('register_agent_access', {
-            p_nama: meta.nama_lengkap || '',
-            p_kode_agen: meta.kode_agen || '',
+        // Fail-closed: jika gagal terhubung ke RPC database, jangan pernah loloskan otomatis
+        if (checkErr) {
+          throw new Error('Gagal memeriksa status verifikasi akun. Pastikan SQL keamanan di Supabase sudah dijalankan.');
+        }
+
+        let finalStatus = statusCheck;
+
+        // Jika akun baru selesai konfirmasi email & belum tercatat di tabel user_access,
+        // langsung jalankan pencocokan otomatis (Auto-Match vs Pending) sekarang
+        if (finalStatus === 'unregistered') {
+          const { data: regStatus, error: regErr } = await supabaseClient.rpc('register_agent_access', {
+            p_nama: meta.nama_lengkap || user.email || '-',
+            p_kode_agen: meta.kode_agen || '-',
             p_email: user.email || '',
-            p_no_hp: meta.no_hp || ''
+            p_no_hp: meta.no_hp || '-'
           });
-          if (regStatus) finalStatus = regStatus;
+          if (regErr) throw regErr;
+          finalStatus = regStatus || 'pending';
         }
 
         if (finalStatus === 'approved') {
@@ -3403,201 +3411,18 @@
           switchAuthView('login');
           showAuthFeedback('error', 'Akses akun Anda sedang nonaktif atau ditolak oleh Admin. Hubungi Admin The Builders of Life.');
         } else {
-          unlockApp(false);
+          // Status tidak dikenal -> tetap tahan di layar pending
+          lockApp();
+          switchAuthView('pending');
         }
       } catch (err) {
         console.error('Access check error:', err);
-        unlockApp(false);
-      }
-    }
-
-    async function initSupabaseAuth() {
-      const isConfigured = SUPABASE_URL && !SUPABASE_URL.includes('MASUKKAN_') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('MASUKKAN_');
-      if (!isConfigured || typeof window.supabase === 'undefined') {
-        document.getElementById('auth-setup-notice').classList.remove('hidden');
-        return;
-      }
-
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === 'PASSWORD_RECOVERY') {
-          lockApp();
-          switchAuthView('reset');
-        } else if (event === 'SIGNED_IN' && session?.user) {
-          verifySessionAccess(session.user);
-        }
-      });
-
-      const { data } = await supabaseClient.auth.getSession();
-      if (data?.session?.user) {
-        await verifySessionAccess(data.session.user);
-      }
-    }
-
-    async function handleSupabaseLogin(e) {
-      e.preventDefault();
-      if (!supabaseClient) return showAuthFeedback('error', 'Supabase belum terhubung.');
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const btn = document.getElementById('auth-submit-btn');
-
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi...';
-      showAuthFeedback(null, '');
-
-      try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        if (data?.user) await verifySessionAccess(data.user);
-      } catch (err) {
-        showAuthFeedback('error', err.message || 'Email atau password salah.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Masuk ke Kalkulator';
-      }
-    }
-
-    async function handleSupabaseRegister(e) {
-      e.preventDefault();
-      if (!supabaseClient) return showAuthFeedback('error', 'Supabase belum terhubung.');
-
-      const nama = document.getElementById('reg-nama').value.trim();
-      const kodeAgen = document.getElementById('reg-kode-agen').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const hp = document.getElementById('reg-hp').value.trim();
-      const password = document.getElementById('reg-password').value;
-      const btn = document.getElementById('reg-submit-btn');
-
-      btn.disabled = true;
-      btn.textContent = 'Mendaftarkan...';
-      showAuthFeedback(null, '');
-
-      try {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { nama_lengkap: nama, kode_agen: kodeAgen, no_hp: hp }
-          }
-        });
-        if (error) throw error;
-
-        if (data?.session) {
-          const { data: status, error: rpcErr } = await supabaseClient.rpc('register_agent_access', {
-            p_nama: nama,
-            p_kode_agen: kodeAgen,
-            p_email: email,
-            p_no_hp: hp
-          });
-          if (rpcErr) throw rpcErr;
-
-          if (status === 'approved') {
-            unlockApp(false);
-          } else {
-            switchAuthView('pending');
-          }
-        } else {
-          switchAuthView('login');
-          showAuthFeedback('success', 'Registrasi berhasil! Email konfirmasi & dokumentasi data pendaftaran telah dikirim ke ' + email + '. Silakan cek kotak masuk / folder spam lalu klik tautan konfirmasi sebelum Masuk.');
-        }
-      } catch (err) {
-        showAuthFeedback('error', err.message || 'Gagal mendaftar. Pastikan email belum terdaftar.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Register & Verifikasi Data';
-      }
-    }
-
-    async function handleForgotPassword(e) {
-      e.preventDefault();
-      if (!supabaseClient) return showAuthFeedback('error', 'Supabase belum terhubung.');
-      const email = document.getElementById('forgot-email').value.trim();
-      const btn = document.getElementById('forgot-submit-btn');
-
-      btn.disabled = true;
-      btn.textContent = 'Mengirim...';
-      showAuthFeedback(null, '');
-
-      try {
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin
-        });
-        if (error) throw error;
-        showAuthFeedback('success', 'Link reset password telah dikirim ke ' + email + '. Silakan cek kotak masuk / folder spam Anda.');
-      } catch (err) {
-        showAuthFeedback('error', err.message || 'Gagal mengirim link reset password.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Kirim Link Reset Password';
-      }
-    }
-
-    async function handleUpdatePassword(e) {
-      e.preventDefault();
-      if (!supabaseClient) return;
-      const newPassword = document.getElementById('reset-new-password').value;
-      const btn = document.getElementById('reset-submit-btn');
-
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-      showAuthFeedback(null, '');
-
-      try {
-        const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
-        if (error) throw error;
-        showAuthFeedback('success', 'Password baru berhasil disimpan!');
-        if (data?.user) {
-          setTimeout(() => verifySessionAccess(data.user), 800);
-        } else {
-          switchAuthView('login');
-        }
-      } catch (err) {
-        showAuthFeedback('error', err.message || 'Gagal memperbarui password.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan Password Baru';
-      }
-    }
-
-    async function recheckAccessStatus() {
-      if (!supabaseClient) return;
-      const { data } = await supabaseClient.auth.getUser();
-      if (data?.user) {
-        await verifySessionAccess(data.user);
-      } else {
+        lockApp();
         switchAuthView('login');
+        showAuthFeedback('error', err.message || 'Gagal memverifikasi akses akun. Silakan coba lagi.');
       }
     }
-
-    async function handleSupabaseLogout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
-      lockApp();
-      switchAuthView('login');
-    }
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      updateParticipant();
-      renderChildren();
-      calcLiving();
-      calcRetirement();
-      calcEducation();
-      calcLiabilities();
-      calcInheritance();
-      calcMultiplication();
-      renderSummary();
-      renderInstrumentChips();
-      populateRiskInstrumentSelect();
-      setBaseCommission(0.20);
-      setNeedsSubTab('living');
-      initSupabaseAuth();
-    });
+// ... existing code ... -->
   </script>
 </body>
 </html>
