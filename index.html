@@ -3422,7 +3422,278 @@
         showAuthFeedback('error', err.message || 'Gagal memverifikasi akses akun. Silakan coba lagi.');
       }
     }
-// ... existing code ... -->
+
+    async function handleSupabaseLogin(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthFeedback('error', 'Koneksi Supabase belum siap. Muat ulang halaman.');
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
+
+      showAuthFeedback(null, '');
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          let msg = error.message || 'Email atau password salah.';
+          if (msg.toLowerCase().includes('invalid login credentials')) {
+            msg = 'Email atau password salah. Jika baru mendaftar, pastikan sudah konfirmasi email terlebih dahulu.';
+          } else if (msg.toLowerCase().includes('email not confirmed')) {
+            msg = 'Email Anda belum dikonfirmasi. Cek kotak masuk / folder spam email Anda dan klik tautan konfirmasi.';
+          }
+          showAuthFeedback('error', msg);
+          return;
+        }
+        if (data && data.user) {
+          await verifySessionAccess(data.user);
+        }
+      } catch (err) {
+        console.error('Login error:', err);
+        showAuthFeedback('error', err.message || 'Terjadi kesalahan saat masuk. Coba lagi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Kalkulator';
+      }
+    }
+
+    async function handleSupabaseRegister(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthFeedback('error', 'Koneksi Supabase belum siap. Muat ulang halaman.');
+        return;
+      }
+
+      const nama = document.getElementById('reg-nama').value.trim();
+      const kodeAgen = document.getElementById('reg-kode-agen').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const noHp = document.getElementById('reg-hp').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const btn = document.getElementById('reg-submit-btn');
+
+      showAuthFeedback(null, '');
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan...';
+
+      try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: {
+              nama_lengkap: nama,
+              kode_agen: kodeAgen,
+              no_hp: noHp
+            }
+          }
+        });
+
+        if (error) {
+          let msg = error.message || 'Gagal mendaftar.';
+          if (msg.toLowerCase().includes('already registered')) {
+            msg = 'Email ini sudah terdaftar. Silakan masuk melalui tab Masuk atau gunakan Lupa Password.';
+          }
+          showAuthFeedback('error', msg);
+          return;
+        }
+
+        // Jika Confirm Email dimatikan di Supabase, session langsung aktif -> jalankan RPC verifikasi sekarang
+        if (data && data.session && data.user) {
+          const { data: regStatus, error: regErr } = await supabaseClient.rpc('register_agent_access', {
+            p_nama: nama,
+            p_kode_agen: kodeAgen,
+            p_email: email,
+            p_no_hp: noHp
+          });
+          if (regErr) {
+            throw new Error('Akun dibuat, namun gagal mencocokkan database agen. Pastikan SQL Supabase sudah dijalankan.');
+          }
+          if (regStatus === 'approved') {
+            unlockApp(false);
+          } else {
+            lockApp();
+            switchAuthView('pending');
+          }
+        } else {
+          // Jika Confirm Email aktif di Supabase -> arahkan cek email dokumentasi & konfirmasi
+          switchAuthView('login');
+          showAuthFeedback(
+            'success',
+            'Registrasi berhasil! Email konfirmasi & dokumentasi data pendaftaran telah dikirim ke ' + email + '. Klik tautan di email (cek juga folder Spam), lalu masuk kembali untuk proses verifikasi.'
+          );
+        }
+      } catch (err) {
+        console.error('Register error:', err);
+        showAuthFeedback('error', err.message || 'Terjadi kesalahan saat registrasi. Coba lagi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Register & Verifikasi Data';
+      }
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      if (!supabaseClient) return;
+
+      const email = document.getElementById('forgot-email').value.trim();
+      const btn = document.getElementById('forgot-submit-btn');
+      showAuthFeedback(null, '');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl
+        });
+        if (error) {
+          showAuthFeedback('error', error.message || 'Gagal mengirim tautan reset password.');
+          return;
+        }
+        showAuthFeedback('success', 'Tautan reset password telah dikirim ke ' + email + '. Silakan cek kotak masuk atau folder spam Anda.');
+      } catch (err) {
+        showAuthFeedback('error', err.message || 'Terjadi kesalahan. Coba lagi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Link Reset Password';
+      }
+    }
+
+    async function handleUpdatePassword(e) {
+      e.preventDefault();
+      if (!supabaseClient) return;
+
+      const newPassword = document.getElementById('reset-new-password').value;
+      const btn = document.getElementById('reset-submit-btn');
+      showAuthFeedback(null, '');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (error) {
+          showAuthFeedback('error', error.message || 'Gagal memperbarui password.');
+          return;
+        }
+        showAuthFeedback('success', 'Password baru berhasil disimpan! Memeriksa akses akun...');
+        if (data && data.user) {
+          await verifySessionAccess(data.user);
+        } else {
+          switchAuthView('login');
+        }
+      } catch (err) {
+        showAuthFeedback('error', err.message || 'Gagal menyimpan password baru.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Password Baru';
+      }
+    }
+
+    async function recheckAccessStatus() {
+      if (!supabaseClient) return;
+      showAuthFeedback(null, '');
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
+          await verifySessionAccess(session.user);
+        } else {
+          switchAuthView('login');
+          showAuthFeedback('error', 'Sesi habis. Silakan masuk kembali.');
+        }
+      } catch (err) {
+        showAuthFeedback('error', 'Gagal memeriksa status. Coba lagi.');
+      }
+    }
+
+    async function handleSupabaseLogout() {
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (err) {
+          console.error('Logout error:', err);
+        }
+      }
+      lockApp();
+      switchAuthView('login');
+    }
+
+    async function initSupabaseAuth() {
+      const isConfigured =
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.includes('MASUKKAN_') &&
+        !SUPABASE_ANON_KEY.includes('MASUKKAN_');
+
+      if (!isConfigured || !window.supabase) {
+        const notice = document.getElementById('auth-setup-notice');
+        if (notice) notice.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            lockApp();
+            switchAuthView('reset');
+          } else if (event === 'SIGNED_OUT') {
+            lockApp();
+            switchAuthView('login');
+          }
+        });
+
+        const hash = window.location.hash || '';
+        if (hash.includes('type=recovery')) {
+          lockApp();
+          switchAuthView('reset');
+          return;
+        }
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
+          await verifySessionAccess(session.user);
+        } else {
+          lockApp();
+          switchAuthView('login');
+        }
+      } catch (err) {
+        console.error('Supabase init error:', err);
+        showAuthFeedback('error', 'Gagal menghubungkan ke server autentikasi.');
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZE APPLICATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        updateParticipant();
+        calcLiving();
+        calcRetirement();
+        renderChildren();
+        calcEducation();
+        calcLiabilities();
+        calcInheritance();
+        calcMultiplication();
+        renderSummary();
+        renderInstrumentChips();
+        renderInstruments();
+        populateRiskInstrumentSelect();
+        setBaseCommission(0.20);
+        calcCareerYoung();
+        calcCareerSenior();
+        initSupabaseAuth();
+      } catch (err) {
+        console.error('App initialization error:', err);
+      }
+    });
   </script>
 </body>
 </html>
