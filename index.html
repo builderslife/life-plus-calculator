@@ -689,6 +689,18 @@
             </div>
 
             <!-- Input Transfer Harta -->
+            <div>
+              <label for="inh-npoptkp-preset" class="block text-xs text-textMuted mb-1">Preset Wilayah &amp; Hubungan Ahli Waris (NPOPTKP Otomatis)</label>
+              <select id="inh-npoptkp-preset" onchange="onNpoptkpPresetChange(this.value)"
+                class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-white/40">
+                <option value="300000000" selected>Nasional / Daerah Lain — Keluarga Inti / Suami-Istri (Rp 300 jt)</option>
+                <option value="80000000">Nasional / Daerah Lain — Selain Keluarga Inti (Rp 80 jt)</option>
+                <option value="1000000000">DKI Jakarta — Keluarga Inti / Suami-Istri (Rp 1 M)</option>
+                <option value="250000000">DKI Jakarta — Selain Keluarga Inti (Rp 250 jt)</option>
+                <option value="custom">Custom / Manual (Sesuai Perda Daerah)</option>
+              </select>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs text-textMuted mb-1">Total Nilai Aset Properti / Waris (Rp)</label>
@@ -697,7 +709,7 @@
               </div>
               <div>
                 <label class="block text-xs text-textMuted mb-1">NPOPTKP Waris (Rp)</label>
-                <input id="inh-npoptkp" type="text" value="300.000.000" oninput="formatInputCurrency(this); calcInheritance();"
+                <input id="inh-npoptkp" type="text" value="300.000.000" oninput="formatInputCurrency(this); onNpoptkpManualInput(); calcInheritance();"
                   class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-bold text-white">
               </div>
               <div>
@@ -2119,6 +2131,27 @@
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-textPrimary text-[#0A0A0A]'
         : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-surface2 border border-borderSubtle text-textMuted hover:text-white';
       calcInheritance();
+    }
+
+    function onNpoptkpPresetChange(val) {
+      const npoptkpEl = document.getElementById('inh-npoptkp');
+      if (!npoptkpEl) return;
+      if (val === 'custom') {
+        npoptkpEl.focus();
+        return;
+      }
+      const num = parseInt(val, 10) || 0;
+      npoptkpEl.value = num.toLocaleString('id-ID');
+      calcInheritance();
+    }
+
+    function onNpoptkpManualInput() {
+      const npoptkpEl = document.getElementById('inh-npoptkp');
+      const presetEl = document.getElementById('inh-npoptkp-preset');
+      if (!npoptkpEl || !presetEl) return;
+      const raw = String(parseRupiahInput(npoptkpEl.value));
+      const presets = ['300000000', '80000000', '1000000000', '250000000'];
+      presetEl.value = presets.includes(raw) ? raw : 'custom';
     }
 
     function calcInheritance() {
