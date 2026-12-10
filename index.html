@@ -3296,39 +3296,52 @@
       const newPassword = document.getElementById('new-password').value;
       const inputAgensi = (document.getElementById('reset-kode-agensi').value || '').trim();
       if (!inputAgensi) {
-        showAuthError('Kode Agensi wajib diisi untuk verifikasi.');
+        showAuthError('Kode Agensi wajib diisi.');
         return;
       }
 
       const btn = document.getElementById('reset-submit-btn');
       btn.disabled = true;
-      btn.textContent = 'Memverifikasi & Menyimpan...';
+      btn.textContent = 'Menyimpan...';
 
       try {
-        // Verifikasi Kode Agensi terhadap profil agen di Supabase
-        let expectedAgensi = '';
-        try {
-          const { data: profile } = await supabaseClient.rpc('get_my_agent_profile');
-          if (profile && profile.kode_agensi) expectedAgensi = String(profile.kode_agensi).trim();
-        } catch (_) {}
-        if (!expectedAgensi) {
-          const { data: uData } = await supabaseClient.auth.getUser();
-          expectedAgensi = String((uData && uData.user && uData.user.user_metadata && uData.user.user_metadata.kode_agensi) || '').trim();
-        }
-        if (expectedAgensi && inputAgensi.toUpperCase() !== expectedAgensi.toUpperCase()) {
-          showAuthError('Kode Agensi tidak sesuai dengan data akun Anda.');
-          btn.disabled = false;
-          btn.textContent = 'Simpan Password Baru';
-          return;
-        }
-
-        const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+        // Update password baru sekaligus rewrite kode_agensi ke user_metadata
+        const { data: updatedData, error } = await supabaseClient.auth.updateUser({
+          password: newPassword,
+          data: { kode_agensi: inputAgensi }
+        });
         if (error) {
           showAuthError('Gagal memperbarui password: ' + error.message);
           btn.disabled = false;
           btn.textContent = 'Simpan Password Baru';
           return;
         }
+
+        // Rewrite kode_agensi ke tabel user_access di database tanpa verifikasi pencocokan
+        try {
+          const user = (updatedData && updatedData.user) || null;
+          const meta = (user && user.user_metadata) || {};
+          let profile = null;
+          try {
+            const { data: profData } = await supabaseClient.rpc('get_my_agent_profile');
+            if (profData) profile = profData;
+          } catch (_) {}
+
+          const email = (user && user.email) || (profile && profile.email) || '';
+          const nama = (profile && profile.nama_lengkap) || meta.nama_lengkap || email;
+          const kodeAgen = (profile && profile.kode_agen) || meta.kode_agen || '-';
+          const noHp = meta.no_hp || '-';
+
+          if (email) {
+            await supabaseClient.rpc('register_agent_access', {
+              p_nama: nama,
+              p_kode_agen: kodeAgen,
+              p_email: email,
+              p_no_hp: noHp,
+              p_kode_agensi: inputAgensi
+            });
+          }
+        } catch (_) {}
 
         isPasswordRecoveryFlow = false;
         if (window.history && window.history.replaceState) {
