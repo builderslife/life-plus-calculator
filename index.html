@@ -1703,6 +1703,7 @@
     function fmtShortRp(num) {
       const abs = Math.abs(num || 0);
       const sign = num < 0 ? '-' : '';
+      if (abs >= 1e12) return sign + 'Rp ' + (abs / 1e12).toFixed(2).replace('.', ',') + ' T';
       if (abs >= 1e9) return sign + 'Rp ' + (abs / 1e9).toFixed(2).replace('.', ',') + ' M';
       if (abs >= 1e6) return sign + 'Rp ' + (abs / 1e6).toFixed(1).replace('.', ',') + ' jt';
       return fmtRp(num);
@@ -2742,8 +2743,7 @@
         const biz = state.youngPath === 'personal'
           ? calcPersonalSalesMonthly(persAlp, y)
           : calcAgencyMonthly(rekrut, agAlp, realPct, y);
-        const capBiz = Math.min(biz, state.cyTarget * 4);
-        bizData.push(Math.round(capBiz));
+        bizData.push(Math.round(biz));
         targetData.push(state.cyTarget);
         if (hitYear === null && biz >= state.cyTarget) hitYear = y;
       }
@@ -2845,8 +2845,7 @@
         const extra = state.seniorPath === 'personal'
           ? calcPersonalSalesMonthly(persAlp, y)
           : calcAgencyMonthly(rekrut, agAlp, realPct, y);
-        const capExtra = deficit > 0 ? Math.min(extra, deficit * 4) : extra;
-        extraData.push(Math.round(capExtra));
+        extraData.push(Math.round(extra));
         if (hitYear === null && extra >= deficit) hitYear = y;
       }
 
