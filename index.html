@@ -96,28 +96,83 @@
 
     /* Print / PDF Executive Summary Styling */
     @media print {
-      body {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
         background: #FFFFFF !important;
         color: #111111 !important;
         padding: 0 !important;
         margin: 0 !important;
       }
-      input[type="text"], input[type="number"] {
-        color: #111111 !important;
-      }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
       .card-print {
-        background: #FFFFFF !important;
-        border: 1px solid #D4D4D8 !important;
+        background-color: #FFFFFF !important;
+        border: 1.25px solid #18181B !important;
         color: #111111 !important;
         box-shadow: none !important;
         break-inside: avoid;
       }
+      /* Hilangkan blocking hitam & ganti ke putih / pastel hemat tinta */
+      .bg-base, .bg-base\/50, .bg-surface, .bg-\[\#0A0A0A\], .bg-\[\#0F0F0F\], .bg-\[\#111111\] {
+        background-color: #FFFFFF !important;
+      }
+      .bg-surface2 {
+        background-color: #F8FAFC !important;
+      }
+      input[type="text"], input[type="number"], input[type="email"], input[type="tel"], select {
+        background-color: #F8FAFC !important;
+        color: #111111 !important;
+        border: 1px solid #18181B !important;
+      }
+      .border-borderSubtle, .border-white\/20, .border-white\/25, .border-white\/40 {
+        border-color: #18181B !important;
+      }
+      /* Warna pastel hemat tinta untuk highlight box */
+      .bg-red-500\/10, .bg-red-500\/15, .bg-red-500\/25, .bg-red-500 {
+        background-color: #FEF2F2 !important;
+        border-color: #DC2626 !important;
+        color: #991B1B !important;
+      }
+      .bg-emerald-500\/10, .bg-emerald-500\/15 {
+        background-color: #ECFDF5 !important;
+        border-color: #059669 !important;
+      }
+      .bg-emerald-500 {
+        background-color: #A7F3D0 !important;
+        color: #065F46 !important;
+      }
+      .bg-amber-500\/10 {
+        background-color: #FFFBEB !important;
+        border-color: #D97706 !important;
+      }
+      .bg-orange-500\/10 {
+        background-color: #FFF7ED !important;
+        border-color: #EA580C !important;
+      }
+      /* Kontras teks jelas di atas kertas putih/pastel */
       .text-textPrimary, .text-white { color: #111111 !important; }
-      .text-textMuted { color: #52525B !important; }
+      .text-textMuted { color: #3F3F46 !important; }
+      .text-red-300, .text-red-400 { color: #B91C1C !important; }
+      .text-emerald-300, .text-emerald-400, .text-emerald-200\/80 { color: #047857 !important; }
+      .text-amber-300, .text-amber-400 { color: #B45309 !important; }
+      .text-orange-300, .text-\[\#FB923C\] { color: #C2410C !important; }
       input[type="range"] { display: none !important; }
-      main { padding-bottom: 0 !important; }
+      canvas {
+        max-width: 100% !important;
+        height: 100% !important;
+      }
     }
     .print-only { display: none; }
   </style>
@@ -315,15 +370,22 @@
   </div>
 
   <!-- ==================== PRINT-ONLY EXECUTIVE HEADER ==================== -->
-  <div class="print-only px-6 pt-4 pb-3 border-b-2 border-black mb-4">
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="text-lg font-extrabold tracking-widest uppercase">THE BUILDERS OF LIFE</div>
-        <div class="text-xs text-gray-600">Life+ Calculator — Ringkasan Presentasi Finansial</div>
+  <div class="print-only px-2 pt-2 pb-3 border-b-2 border-black mb-4">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Builders of Life Logo">
+          <rect width="100" height="100" rx="20" fill="#F8FAFC" stroke="#111111" stroke-width="5"/>
+          <path d="M21 38H32V23H41V38H48V45H41V71C41 74.5 43 76 46.5 76H49V83H43.5C35 83 32 78.5 32 71V45H21V38Z" fill="#111111"/>
+          <path d="M46 18H67C77.5 18 84 24 84 33.5C84 40.5 79.5 45.5 73.5 47.5C80.5 49.5 85.5 55.5 85.5 64.5C85.5 75.5 78 83 66 83H46V18ZM56.5 44H65C70.5 44 73.5 40.5 73.5 35C73.5 29.5 70.5 26.5 65 26.5H56.5V44ZM56.5 74.5H66C72 74.5 75 70.5 75 64C75 57.5 71.5 53 65 53H56.5V74.5Z" fill="#111111"/>
+        </svg>
+        <div>
+          <div class="text-lg font-extrabold tracking-widest uppercase text-black">THE BUILDERS OF LIFE</div>
+          <div class="text-xs text-gray-600">Life+ Calculator — Ringkasan Presentasi Finansial</div>
+        </div>
       </div>
       <div class="text-right text-xs">
         <div id="print-agent" class="font-semibold text-gray-800"></div>
-        <div id="print-participant" class="font-bold">Peserta: -</div>
+        <div id="print-participant" class="font-bold text-black">Peserta: -</div>
         <div id="print-date" class="text-gray-600"></div>
       </div>
     </div>
@@ -1388,7 +1450,7 @@
                   <button type="button" onclick="resetCareerChartZoom('young')" title="Reset ke 5 Thn Pertama" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-semibold text-amber-300 hover:border-amber-400/50">Reset (5 Thn)</button>
                 </div>
               </div>
-              <div class="h-64 w-full">
+              <div class="relative h-64 w-full overflow-hidden">
                 <canvas id="chart-career-young"></canvas>
               </div>
             </div>
@@ -1573,7 +1635,7 @@
                   <button type="button" onclick="resetCareerChartZoom('senior')" title="Reset ke 5 Thn Pertama" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-semibold text-amber-300 hover:border-amber-400/50">Reset (5 Thn)</button>
                 </div>
               </div>
-              <div class="h-64 w-full">
+              <div class="relative h-64 w-full overflow-hidden">
                 <canvas id="chart-career-senior"></canvas>
               </div>
             </div>
@@ -2825,9 +2887,9 @@
           data: {
             labels,
             datasets: [
-              { label: 'Target Mapan', data: targetData, borderColor: '#F59E0B', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false },
-              { label: 'Jalur Karyawan', data: empData, borderColor: '#71717A', borderWidth: 2, tension: 0.3, pointRadius: 3 },
-              { label: state.youngPath === 'personal' ? 'Personal Sales' : 'Agency Builder', data: bizData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 3, tension: 0.3, fill: true, pointRadius: 4 }
+              { label: 'Target Mapan', data: targetData, borderColor: '#F59E0B', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, clip: 0 },
+              { label: 'Jalur Karyawan', data: empData, borderColor: '#71717A', borderWidth: 2, tension: 0.3, cubicInterpolationMode: 'monotone', pointRadius: 3, clip: 0 },
+              { label: state.youngPath === 'personal' ? 'Personal Sales' : 'Agency Builder', data: bizData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 3, tension: 0.3, cubicInterpolationMode: 'monotone', fill: true, pointRadius: 4, clip: 0 }
             ]
           },
           options: {
@@ -2962,8 +3024,8 @@
           data: {
             labels,
             datasets: [
-              { label: 'Target Defisit / Bln', data: deficitLine, borderColor: '#FB923C', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false },
-              { label: state.seniorPath === 'personal' ? 'Extra Cashflow (Personal Sales)' : 'Extra Cashflow (Agency Builder)', data: extraData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 3, tension: 0.3, fill: true, pointRadius: 4 }
+              { label: 'Target Defisit / Bln', data: deficitLine, borderColor: '#FB923C', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, clip: 0 },
+              { label: state.seniorPath === 'personal' ? 'Extra Cashflow (Personal Sales)' : 'Extra Cashflow (Agency Builder)', data: extraData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 3, tension: 0.3, cubicInterpolationMode: 'monotone', fill: true, pointRadius: 4, clip: 0 }
             ]
           },
           options: {
@@ -3424,6 +3486,31 @@
     }
 
     // ---------- INITIALIZE APP ----------
+    function applyPrintChartTheme(isPrinting) {
+      const legendColor = isPrinting ? '#111111' : '#E4E4E7';
+      const tickColor = isPrinting ? '#27272A' : '#A1A1AA';
+      const gridColor = isPrinting ? '#D4D4D8' : '#1F1F23';
+      [chartYoung, chartSenior].forEach(ch => {
+        if (!ch) return;
+        if (ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+          ch.options.plugins.legend.labels.color = legendColor;
+        }
+        if (ch.options.scales && ch.options.scales.x) {
+          ch.options.scales.x.ticks.color = tickColor;
+          ch.options.scales.x.grid.color = gridColor;
+        }
+        if (ch.options.scales && ch.options.scales.y) {
+          ch.options.scales.y.ticks.color = tickColor;
+          ch.options.scales.y.grid.color = gridColor;
+        }
+        ch.resize();
+        ch.update('none');
+      });
+    }
+
+    window.addEventListener('beforeprint', () => applyPrintChartTheme(true));
+    window.addEventListener('afterprint', () => applyPrintChartTheme(false));
+
     window.addEventListener('DOMContentLoaded', () => {
       initAntiInspectProtection();
       updateParticipant();
