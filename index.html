@@ -3272,8 +3272,22 @@
       const email = document.getElementById('forgot-email').value.trim();
       const btn = document.getElementById('forgot-submit-btn');
       btn.disabled = true;
-      btn.textContent = 'Mengirim link...';
+      btn.textContent = 'Memeriksa email...';
 
+      // Cek apakah email benar-benar terdaftar sebelum mengirim link reset
+      try {
+        const { data: isRegistered, error: checkErr } = await supabaseClient.rpc('check_email_registered', {
+          p_email: email
+        });
+        if (!checkErr && isRegistered === false) {
+          btn.disabled = false;
+          btn.textContent = 'Kirim Link Reset Password';
+          showAuthError('Email tidak terdaftar. Mohon periksa kembali email Anda atau lakukan Register terlebih dahulu.');
+          return;
+        }
+      } catch (_) {}
+
+      btn.textContent = 'Mengirim link...';
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + window.location.pathname
       });
