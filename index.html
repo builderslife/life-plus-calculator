@@ -957,7 +957,7 @@
                 <input id="t2-years-slider" type="range" min="1" max="35" step="1" value="5" oninput="onTab2YearsChange(this.value)">
               </div>
 
-              <!-- Mode Time: Monthly Saving (Default up to 500jt, Uncapped manual) -->
+              <!-- Mode Time: Monthly Saving -->
               <div id="t2-control-time" class="hidden space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs text-textMuted">Kemampuan Nabung / Bln</span>
@@ -1141,7 +1141,7 @@
                     class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3.5 py-2 text-sm font-bold text-white">
                 </div>
 
-                <!-- Gaji Sekarang (Default max 500jt, uncapped manual) -->
+                <!-- Gaji Sekarang -->
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <label class="text-xs text-textMuted">Gaji Bulanan Sekarang</label>
@@ -1153,7 +1153,7 @@
                     oninput="onCyMoneySlider('salary', this.value)">
                 </div>
 
-                <!-- Target Income Mapan (Default max 500jt, uncapped manual) -->
+                <!-- Target Income Mapan -->
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <label class="text-xs text-textMuted">Target Income Mapan / Bln</label>
@@ -1451,7 +1451,7 @@
                     class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3.5 py-2 text-sm font-bold text-white">
                 </div>
 
-                <!-- Nabung Saat Ini (Min 300rb, uncapped manual) -->
+                <!-- Nabung Saat Ini -->
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <label class="text-xs text-textMuted">Nabung / Investasi Saat Ini / Bln</label>
@@ -1470,7 +1470,7 @@
                 </div>
               </div>
 
-              <!-- 4 Summary Cards (Defisit in bright ORANGE) -->
+              <!-- 4 Summary Cards -->
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
                 <div class="p-3.5 rounded-2xl bg-surface2 border border-borderSubtle">
                   <div class="text-[11px] text-textMuted">Sisa Waktu Pensiun</div>
@@ -1616,7 +1616,408 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_UUaGN5IX15eptcjXRk1fUQ_wXm8d1Ar';
     let sb = null;
     let isPasswordRecoveryFlow = false;
-// ... existing code ... -->
+
+    // ---------- GLOBAL STATE ----------
+    const state = {
+      mode: 'proteksi',
+      proteksiTab: 1,
+      needSubtab: 'income',
+      participantName: '',
+      participantAge: 30,
+      expenseDetailed: false,
+      funeralType: 'muslim',
+      totalIncomeMode: 5,
+      children: [
+        { id: 1, name: 'Anak 1', ageNow: 3, targetAge: 18, costNow: 300000000, inf: 10 }
+      ],
+      eduMaxYears: 15,
+      pensionYearsLeft: 25,
+      needs: {
+        liabilities: 250000000,
+        income3: 0,
+        income5: 0,
+        inheritance: 0,
+        education: 0,
+        pension: 0,
+        multiplierPremi: 500000000,
+        grandTotal: 0
+      },
+      summaryChecked: {
+        liabilities: true,
+        income: true,
+        inheritance: false,
+        education: false,
+        pension: false,
+        multiplier: false
+      },
+      activeTarget: {
+        key: 'income5',
+        label: 'Income Replacement (5 Thn)',
+        amount: 0,
+        years: 5
+      },
+      tab2Mode: 'pmt',
+      tab2MonthlySaving: 5000000,
+      instruments: [
+        { id: 'tabungan', name: 'Tabungan Bank', rate: 0.5, active: true, note: 'Likuid, tergerus inflasi & biaya admin' },
+        { id: 'deposito', name: 'Deposito Bank Umum', rate: 3.4, active: true, note: 'Acuan LPS/Bank Umum nett pajak 20%' },
+        { id: 'sbn', name: 'SBN Ritel (ORI / SBR)', rate: 5.7, active: true, note: 'Kupon ~6,3% dipotong pajak 10% (nett)' },
+        { id: 'emas', name: 'Emas Batangan', rate: 8.5, active: true, note: 'Rata-rata historis jangka panjang IDR' },
+        { id: 'reksadana', name: 'Reksa Dana Saham / Indeks', rate: 10.0, active: false, note: 'Fluktuatif jangka pendek, optimal >5 thn' },
+        { id: 'properti', name: 'Properti / Sewa', rate: 6.5, active: false, note: 'Kurang likuid saat dibutuhkan mendadak' }
+      ],
+      selectedRiskInstId: 'deposito',
+      careerPhase: 'young',
+      careerYoungStep: 1,
+      careerSeniorStep: 1,
+      baseCommission: 0.20,
+      careerPathYoung: 'personal',
+      careerPathSenior: 'personal',
+      charts: {
+        young: null,
+        senior: null
+      }
+    };
+
+    // ---------- FORMATTERS & FINANCIAL MATH ----------
+    function fmtRp(num) {
+      const n = Math.round(Number(num) || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function fmtShortRp(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 1e9) return sign + 'Rp ' + (abs / 1e9).toFixed(2).replace('.', ',') + ' M';
+      if (abs >= 1e6) return sign + 'Rp ' + (abs / 1e6).toFixed(1).replace('.', ',') + ' jt';
+      return fmtRp(n);
+    }
+
+    function fmtPct(num, dec = 2) {
+      return (Number(num) || 0).toFixed(dec).replace('.', ',') + '%';
+    }
+
+    function calcFVAnnuityMonthly(pmt, annualRatePct, months) {
+      const r = (Number(annualRatePct) || 0) / 100 / 12;
+      if (months <= 0) return 0;
+      if (r === 0) return pmt * months;
+      return pmt * ((Math.pow(1 + r, months) - 1) / r);
+    }
+
+    function calcRequiredMonthlySaving(targetFV, annualRatePct, years) {
+      const n = Math.max(1, Math.round(years * 12));
+      const r = (Number(annualRatePct) || 0) / 100 / 12;
+      if (targetFV <= 0) return 0;
+      if (r === 0) return targetFV / n;
+      return targetFV * (r / (Math.pow(1 + r, n) - 1));
+    }
+
+    function calcYearsToReachTarget(targetFV, monthlyPmt, annualRatePct) {
+      if (targetFV <= 0 || monthlyPmt <= 0) return 0;
+      const r = (Number(annualRatePct) || 0) / 100 / 12;
+      if (r === 0) return (targetFV / monthlyPmt) / 12;
+      const inside = 1 + (targetFV * r) / monthlyPmt;
+      if (inside <= 1) return 0;
+      return (Math.log(inside) / Math.log(1 + r)) / 12;
+    }
+
+    function calcMonthlyMortgage(principal, annualRatePct, years) {
+      const n = Math.max(1, Math.round(years * 12));
+      const r = (Number(annualRatePct) || 0) / 100 / 12;
+      if (principal <= 0) return 0;
+      if (r === 0) return principal / n;
+      return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    }
+
+    // ---------- TOGGLE PASSWORD & KODE AGENSI VISIBILITY ----------
+    function toggleFieldVisibility(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!inp || !btn) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Sembunyi' : 'Lihat';
+    }
+
+    // ---------- ANTI RIGHT-CLICK & INSPECT PROTECTION ----------
+    function initAntiInspectProtection() {
+      window.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }, true);
+
+      window.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toUpperCase();
+        const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+        if (
+          e.key === 'F12' ||
+          (isCtrlOrCmd && e.shiftKey && ['I', 'J', 'C', 'K', 'M'].includes(key)) ||
+          (isCtrlOrCmd && e.altKey && ['I', 'J', 'C', 'U'].includes(key)) ||
+          (isCtrlOrCmd && ['U', 'S'].includes(key))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, true);
+    }
+
+    // ---------- AUTH UI HELPERS ----------
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('auth-alert');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = 'mb-4 p-3 rounded-xl text-xs font-medium leading-relaxed ' + (
+        type === 'success'
+          ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300'
+          : 'bg-red-500/15 border border-red-500/35 text-red-300'
+      );
+      box.classList.remove('hidden');
+    }
+
+    function hideAuthAlert() {
+      const box = document.getElementById('auth-alert');
+      if (box) box.classList.add('hidden');
+    }
+
+    function hideAllAuthScreens() {
+      ['form-login', 'form-register', 'form-forgot', 'form-reset-password', 'auth-pending'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function switchAuthTab(tab) {
+      hideAuthAlert();
+      hideAllAuthScreens();
+      const tabsEl = document.getElementById('auth-tabs');
+      if (tabsEl) tabsEl.classList.remove('hidden');
+
+      const btnLogin = document.getElementById('tab-auth-login');
+      const btnReg = document.getElementById('tab-auth-register');
+      if (tab === 'login') {
+        document.getElementById('form-login')?.classList.remove('hidden');
+        btnLogin.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-black transition';
+        btnReg.className = 'py-2 text-xs font-semibold rounded-lg text-textMuted hover:text-white transition';
+      } else {
+        document.getElementById('form-register')?.classList.remove('hidden');
+        btnReg.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-black transition';
+        btnLogin.className = 'py-2 text-xs font-semibold rounded-lg text-textMuted hover:text-white transition';
+      }
+    }
+
+    function showForgotPassword() {
+      hideAuthAlert();
+      hideAllAuthScreens();
+      document.getElementById('auth-tabs')?.classList.add('hidden');
+      document.getElementById('form-forgot')?.classList.remove('hidden');
+    }
+
+    function showResetPasswordScreen() {
+      hideAuthAlert();
+      hideAllAuthScreens();
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('auth-gate')?.classList.remove('hidden');
+      document.getElementById('auth-tabs')?.classList.add('hidden');
+      document.getElementById('form-reset-password')?.classList.remove('hidden');
+    }
+
+    function showPendingScreen() {
+      hideAuthAlert();
+      hideAllAuthScreens();
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('auth-gate')?.classList.remove('hidden');
+      document.getElementById('auth-tabs')?.classList.add('hidden');
+      document.getElementById('auth-pending')?.classList.remove('hidden');
+    }
+
+    async function loadAgentIdentity(user) {
+      let nama = user?.user_metadata?.nama_lengkap || '';
+      let kode = user?.user_metadata?.kode_agen || '';
+      let agensi = user?.user_metadata?.kode_agensi || '';
+
+      try {
+        if (sb) {
+          const { data: profile } = await sb.rpc('get_my_agent_profile');
+          if (profile) {
+            if (profile.nama_lengkap) nama = profile.nama_lengkap;
+            if (profile.kode_agen) kode = profile.kode_agen;
+            if (profile.kode_agensi) agensi = profile.kode_agensi;
+          }
+        }
+      } catch (_) {}
+
+      const displayIdentity = nama
+        ? (kode ? `${nama} — ${kode}` : nama)
+        : (user?.email || 'Agen Terdaftar');
+
+      const idEl = document.getElementById('agent-identity-text');
+      const badgeEl = document.getElementById('agent-agency-badge');
+      const printAgentEl = document.getElementById('print-agent');
+
+      if (idEl) idEl.textContent = displayIdentity;
+      if (badgeEl) {
+        if (agensi) {
+          badgeEl.textContent = `Agensi: ${agensi}`;
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.classList.add('hidden');
+        }
+      }
+      if (printAgentEl) {
+        printAgentEl.textContent = `Agen: ${displayIdentity}` + (agensi ? ` (${agensi})` : '');
+      }
+    }
+
+    function unlockApp() {
+      document.getElementById('auth-gate')?.classList.add('hidden');
+      document.getElementById('app-shell')?.classList.remove('hidden');
+    }
+
+    // ---------- SUPABASE AUTH HANDLERS (STRICT FAIL-CLOSED) ----------
+    async function verifySessionAccess(user) {
+      if (!sb || !user) return;
+      if (isPasswordRecoveryFlow) {
+        showResetPasswordScreen();
+        return;
+      }
+
+      try {
+        let { data: status, error } = await sb.rpc('check_my_access');
+        if (error) throw error;
+
+        // Jika belum masuk tabel user_access (misal baru konfirmasi email), daftarkan otomatis ke Opsi B
+        if (status === 'unregistered') {
+          const meta = user.user_metadata || {};
+          const { data: regStatus, error: regErr } = await sb.rpc('register_agent_access', {
+            p_nama: meta.nama_lengkap || user.email,
+            p_kode_agen: meta.kode_agen || '-',
+            p_email: user.email,
+            p_no_hp: meta.no_hp || '-',
+            p_kode_agensi: meta.kode_agensi || ''
+          });
+          if (regErr) throw regErr;
+          status = regStatus;
+        }
+
+        if (status === 'approved') {
+          await loadAgentIdentity(user);
+          unlockApp();
+        } else if (status === 'pending') {
+          showPendingScreen();
+        } else if (status === 'nonaktif') {
+          await sb.auth.signOut();
+          switchAuthTab('login');
+          showAuthAlert('Akun Anda berstatus nonaktif. Silakan hubungi admin agensi.');
+        } else if (status === 'rejected') {
+          await sb.auth.signOut();
+          switchAuthTab('login');
+          showAuthAlert('Pendaftaran akun Anda ditolak oleh admin agensi.');
+        } else {
+          showPendingScreen();
+        }
+      } catch (err) {
+        showAuthAlert('Gagal memverifikasi akses akun: ' + (err.message || 'Periksa koneksi atau setup SQL Supabase.'));
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!sb) return;
+      hideAuthAlert();
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      try {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await verifySessionAccess(data.user);
+      } catch (err) {
+        showAuthAlert(err.message || 'Email atau password salah.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Kalkulator';
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      if (!sb) return;
+      hideAuthAlert();
+      const btn = document.getElementById('btn-reg-submit');
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan...';
+      try {
+        const nama = document.getElementById('reg-nama').value.trim();
+        const kodeAgen = document.getElementById('reg-kode-agen').value.trim();
+        const hp = document.getElementById('reg-hp').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const kodeAgensi = document.getElementById('reg-kode-agensi').value.trim();
+
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+            data: {
+              nama_lengkap: nama,
+              kode_agen: kodeAgen,
+              no_hp: hp,
+              kode_agensi: kodeAgensi
+            }
+          }
+        });
+        if (error) throw error;
+
+        if (data?.session?.user) {
+          await sb.rpc('register_agent_access', {
+            p_nama: nama,
+            p_kode_agen: kodeAgen,
+            p_email: email,
+            p_no_hp: hp,
+            p_kode_agensi: kodeAgensi
+          });
+          await verifySessionAccess(data.session.user);
+        } else {
+          switchAuthTab('login');
+          showAuthAlert('Pendaftaran berhasil! Cek email Anda untuk dokumentasi data & klik tautan konfirmasi sebelum masuk.', 'success');
+        }
+      } catch (err) {
+        showAuthAlert(err.message || 'Gagal melakukan registrasi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar & Verifikasi';
+      }
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      if (!sb) return;
+      hideAuthAlert();
+      const btn = document.getElementById('btn-forgot-submit');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      try {
+        const email = document.getElementById('forgot-email').value.trim();
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) throw error;
+        showAuthAlert('Link reset password sudah dikirim ke email Anda. Silakan cek kotak masuk atau folder spam.', 'success');
+      } catch (err) {
+        showAuthAlert(err.message || 'Gagal mengirim link reset password.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Link Reset Password';
+      }
+    }
+
     async function handleUpdatePassword(e) {
       e.preventDefault();
       if (!sb) return;
@@ -1672,8 +2073,8 @@
     async function handleLogout() {
       isPasswordRecoveryFlow = false;
       if (sb) await sb.auth.signOut();
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('auth-gate')?.classList.remove('hidden');
       switchAuthTab('login');
     }
 
@@ -1683,7 +2084,6 @@
         return;
       }
 
-      // Deteksi lebih awal apakah pengguna baru mengklik link reset password dari email
       const hashStr = window.location.hash || '';
       const searchStr = window.location.search || '';
       if (hashStr.includes('type=recovery') || searchStr.includes('type=recovery')) {
@@ -1709,7 +2109,1148 @@
         await verifySessionAccess(data.session.user);
       }
     }
-// ... existing code ... -->
+
+    // ---------- PARTICIPANT & GLOBAL NAVIGATION ----------
+    function updateParticipant() {
+      const nameInp = document.getElementById('input-participant-name');
+      const ageInp = document.getElementById('input-participant-age');
+      state.participantName = nameInp ? nameInp.value.trim() : '';
+      state.participantAge = ageInp ? Math.min(70, Math.max(18, parseInt(ageInp.value) || 30)) : 30;
+
+      const printPart = document.getElementById('print-participant');
+      const printDate = document.getElementById('print-date');
+      if (printPart) {
+        printPart.textContent = `Peserta: ${state.participantName || '-'} (${state.participantAge} thn)`;
+      }
+      if (printDate) {
+        printDate.textContent = new Date().toLocaleDateString('id-ID', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        });
+      }
+    }
+
+    function syncAllAgeInputs(age) {
+      const clamped = Math.min(70, Math.max(18, parseInt(age) || 30));
+      state.participantAge = clamped;
+      ['input-participant-age', 'pen-age-now', 'cy-age-now', 'cs-age-now'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && Number(el.value) !== clamped) el.value = clamped;
+      });
+      updateParticipant();
+      calcPension();
+      calcCareerYoung();
+      calcCareerSenior();
+    }
+
+    function adjustAge(delta) {
+      const inp = document.getElementById('input-participant-age');
+      const cur = inp ? (parseInt(inp.value) || 30) : state.participantAge;
+      syncAllAgeInputs(cur + delta);
+    }
+
+    function onParticipantAgeChange(val) {
+      syncAllAgeInputs(val);
+    }
+
+    function onPensionAgeNowInput(val) {
+      syncAllAgeInputs(val);
+    }
+
+    function onCareerAgeInput(phase, val) {
+      const v = parseInt(val) || 30;
+      const pEl = document.getElementById('input-participant-age');
+      if (pEl) pEl.value = v;
+      state.participantAge = v;
+      updateParticipant();
+      if (phase === 'young') calcCareerYoung();
+      else calcCareerSenior();
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      const isProt = mode === 'proteksi';
+      document.getElementById('mode-proteksi')?.classList.toggle('hidden', !isProt);
+      document.getElementById('mode-karier')?.classList.toggle('hidden', isProt);
+      document.getElementById('sticky-target-bar')?.classList.toggle('hidden', !isProt);
+      document.getElementById('proteksi-desktop-nav')?.classList.toggle('md:block', isProt);
+      document.getElementById('proteksi-desktop-nav')?.classList.toggle('hidden', true);
+      if (isProt) {
+        document.getElementById('proteksi-desktop-nav')?.classList.add('md:block');
+      }
+      document.getElementById('proteksi-mobile-nav')?.classList.toggle('hidden', !isProt);
+
+      const bP = document.getElementById('btn-mode-proteksi');
+      const bK = document.getElementById('btn-mode-karier');
+      if (bP && bK) {
+        bP.className = isProt
+          ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-black transition'
+          : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-textMuted hover:text-white transition';
+        bK.className = !isProt
+          ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-black transition'
+          : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-textMuted hover:text-white transition';
+      }
+
+      if (!isProt) {
+        calcCareerYoung();
+        calcCareerSenior();
+      }
+    }
+
+    function exportPDF() {
+      updateParticipant();
+      window.print();
+    }
+
+    // ---------- PROTEKSI NAVIGATION ----------
+    function switchProteksiTab(tabNum) {
+      state.proteksiTab = tabNum;
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`proteksi-tab-${n}`)?.classList.toggle('hidden', n !== tabNum);
+        const dn = document.getElementById(`dnav-p${n}`);
+        const mn = document.getElementById(`mnav-p${n}`);
+        if (dn) {
+          dn.className = n === tabNum
+            ? 'px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-black transition'
+            : 'px-4 py-1.5 rounded-xl text-xs font-semibold text-textMuted hover:text-white bg-surface border border-borderSubtle transition';
+        }
+        if (mn) {
+          mn.className = n === tabNum
+            ? 'py-2 px-1 rounded-xl text-[11px] font-bold bg-white text-black transition'
+            : 'py-2 px-1 rounded-xl text-[11px] font-semibold text-textMuted bg-surface border border-borderSubtle transition';
+        }
+      });
+      if (tabNum === 2) renderTab2();
+      if (tabNum === 3) calcRiskSim();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchNeedSubtab(key) {
+      state.needSubtab = key;
+      const keys = ['liabilities', 'income', 'inheritance', 'education', 'pension', 'multiplier', 'total'];
+      keys.forEach(k => {
+        document.getElementById(`need-${k}`)?.classList.toggle('hidden', k !== key);
+        const btn = document.getElementById(`subtab-${k}`);
+        if (btn) {
+          if (k === key) {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-black transition';
+          } else if (k === 'total') {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-surface border border-borderSubtle text-emerald-400 hover:text-emerald-300 transition';
+          } else {
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-surface border border-borderSubtle text-textMuted hover:text-white transition';
+          }
+        }
+      });
+      if (key === 'total') renderSummary();
+    }
+
+    function setActiveTarget(key, label, amount, years = 5) {
+      state.activeTarget = {
+        key,
+        label,
+        amount: Math.max(0, Number(amount) || 0),
+        years: Math.max(1, Math.min(35, Math.round(years) || 5))
+      };
+      const lbl = document.getElementById('sticky-target-label');
+      const val = document.getElementById('sticky-target-value');
+      if (lbl) lbl.textContent = state.activeTarget.label;
+      if (val) val.textContent = fmtRp(state.activeTarget.amount);
+
+      const t2Inp = document.getElementById('t2-target-input');
+      const t2Sl = document.getElementById('t2-years-slider');
+      const t2YL = document.getElementById('t2-years-label');
+      if (t2Inp) t2Inp.value = Math.round(state.activeTarget.amount);
+      if (t2Sl) t2Sl.value = state.activeTarget.years;
+      if (t2YL) t2YL.textContent = `${state.activeTarget.years} Tahun`;
+    }
+
+    function selectTargetAndGo(key, label, amount, years = 5) {
+      setActiveTarget(key, label, amount, years);
+      switchProteksiTab(2);
+    }
+
+    // ---------- TAB 1 CALCULATORS ----------
+    function calcLiabilities() {
+      const usaha = Number(document.getElementById('liab-usaha')?.value) || 0;
+      const cc = Number(document.getElementById('liab-cc')?.value) || 0;
+      const kop = Number(document.getElementById('liab-koperasi')?.value) || 0;
+      const kel = Number(document.getElementById('liab-keluarga')?.value) || 0;
+      const lain = Number(document.getElementById('liab-lain')?.value) || 0;
+      const total = usaha + cc + kop + kel + lain;
+      state.needs.liabilities = total;
+      const out = document.getElementById('out-liabilities-total');
+      if (out) out.textContent = fmtRp(total);
+      if (state.activeTarget.key === 'liabilities') setActiveTarget('liabilities', 'Liabilities (Pelunasan Hutang)', total, state.activeTarget.years);
+      renderSummary();
+    }
+
+    function toggleExpenseBreakdown() {
+      state.expenseDetailed = !state.expenseDetailed;
+      document.getElementById('expense-simple-box')?.classList.toggle('hidden', state.expenseDetailed);
+      document.getElementById('expense-detail-box')?.classList.toggle('hidden', !state.expenseDetailed);
+      const btn = document.getElementById('btn-toggle-expense-detail');
+      if (btn) btn.textContent = state.expenseDetailed ? 'Input Cepat' : 'Rinci per Pos';
+      if (state.expenseDetailed) syncExpenseFromDetail();
+      else calcIncomeReplacement();
+    }
+
+    function syncExpenseFromDetail() {
+      const p = Number(document.getElementById('exp-pokok')?.value) || 0;
+      const c = Number(document.getElementById('exp-cicilan')?.value) || 0;
+      const a = Number(document.getElementById('exp-anak')?.value) || 0;
+      const l = Number(document.getElementById('exp-lain')?.value) || 0;
+      const sum = p + c + a + l;
+      const inp = document.getElementById('input-monthly-expense');
+      const sl = document.getElementById('slider-monthly-expense');
+      if (inp) inp.value = sum;
+      if (sl) sl.value = Math.min(Number(sl.max), sum);
+      calcIncomeReplacement();
+    }
+
+    function onExpenseManualInput(val) {
+      const n = Math.max(0, Number(val) || 0);
+      const sl = document.getElementById('slider-monthly-expense');
+      if (sl) sl.value = Math.min(Number(sl.max), n);
+      calcIncomeReplacement();
+    }
+
+    function onExpenseSliderInput(val) {
+      const inp = document.getElementById('input-monthly-expense');
+      if (inp) inp.value = val;
+      calcIncomeReplacement();
+    }
+
+    function setIncomeInflation(rate) {
+      const sl = document.getElementById('slider-income-inf');
+      if (sl) sl.value = rate;
+      calcIncomeReplacement();
+    }
+
+    function calcIncomeReplacement() {
+      const monthly = Number(document.getElementById('input-monthly-expense')?.value) || 0;
+      const inf = Number(document.getElementById('slider-income-inf')?.value) || 0;
+      const lblInf = document.getElementById('label-income-inf');
+      if (lblInf) lblInf.textContent = fmtPct(inf, 2);
+
+      const r = inf / 100;
+      let sum3 = 0;
+      for (let y = 0; y < 3; y++) sum3 += (monthly * 12) * Math.pow(1 + r, y);
+      let sum5 = 0;
+      for (let y = 0; y < 5; y++) sum5 += (monthly * 12) * Math.pow(1 + r, y);
+
+      state.needs.income3 = sum3;
+      state.needs.income5 = sum5;
+
+      document.getElementById('out-income-3y').textContent = fmtRp(sum3);
+      document.getElementById('out-income-3y-raw').textContent = `Tanpa inflasi: ${fmtRp(monthly * 36)}`;
+      document.getElementById('out-income-5y').textContent = fmtRp(sum5);
+      document.getElementById('out-income-5y-raw').textContent = `Tanpa inflasi: ${fmtRp(monthly * 60)}`;
+
+      if (state.activeTarget.key === 'income3') setActiveTarget('income3', 'Income Replacement (3 Thn)', sum3, 3);
+      if (state.activeTarget.key === 'income5') setActiveTarget('income5', 'Income Replacement (5 Thn)', sum5, 5);
+      renderSummary();
+    }
+
+    function setFuneralType(type) {
+      state.funeralType = type;
+      const bM = document.getElementById('btn-funeral-muslim');
+      const bN = document.getElementById('btn-funeral-nonmuslim');
+      const desc = document.getElementById('funeral-desc');
+      if (type === 'muslim') {
+        bM.className = 'py-2 px-3 rounded-xl text-xs font-semibold bg-white text-black transition';
+        bN.className = 'py-2 px-3 rounded-xl text-xs font-semibold bg-surface2 border border-borderSubtle text-textMuted hover:text-white transition';
+        desc.textContent = 'Kedukaan Rp 10 jt (Paket lengkap pemulasaran muslim, rumah kedukaan YBK) + Biaya makam Rp 90 jt (Single exclusive B, Al Azhar Memorial Garden).';
+      } else {
+        bN.className = 'py-2 px-3 rounded-xl text-xs font-semibold bg-white text-black transition';
+        bM.className = 'py-2 px-3 rounded-xl text-xs font-semibold bg-surface2 border border-borderSubtle text-textMuted hover:text-white transition';
+        desc.textContent = 'Kedukaan Rp 70 jt (Paket rumah duka & peti standard, RS Husada/Heaven) + Biaya makam Rp 80 jt (Single standard, San Diego Hills / Lestari).';
+      }
+      calcInheritance();
+    }
+
+    function calcInheritance() {
+      const asset = Number(document.getElementById('inh-asset')?.value) || 0;
+      const npoptkp = Number(document.getElementById('inh-npoptkp')?.value) || 0;
+      const bphtbRate = Number(document.getElementById('inh-bphtb-rate')?.value) || 0;
+      const notarisRate = Number(document.getElementById('inh-notaris-rate')?.value) || 0;
+
+      const bphtb = Math.max(0, asset - npoptkp) * (bphtbRate / 100);
+      const notaris = asset * (notarisRate / 100);
+      const subtotalInh = bphtb + notaris;
+
+      const baseFuneral = state.funeralType === 'muslim' ? 100000000 : 150000000;
+      const fYears = Math.max(0, Number(document.getElementById('funeral-years')?.value) || 0);
+      const fInf = Math.max(0, Number(document.getElementById('funeral-inf')?.value) || 0);
+      const funeralFV = baseFuneral * Math.pow(1 + fInf / 100, fYears);
+
+      const grand = subtotalInh + funeralFV;
+      state.needs.inheritance = grand;
+
+      document.getElementById('out-inh-bphtb').textContent = fmtRp(bphtb);
+      document.getElementById('out-inh-notaris').textContent = fmtRp(notaris);
+      document.getElementById('out-inh-subtotal').textContent = fmtRp(subtotalInh);
+      document.getElementById('out-funeral-now').textContent = fmtRp(baseFuneral);
+      document.getElementById('out-funeral-fv').textContent = fmtRp(funeralFV);
+      document.getElementById('out-inheritance-grand').textContent = fmtRp(grand);
+
+      if (state.activeTarget.key === 'inheritance') setActiveTarget('inheritance', 'Final Inheritance + Funeral Fee', grand, Math.max(1, fYears));
+      renderSummary();
+    }
+
+    function renderChildrenInputs() {
+      const container = document.getElementById('children-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.children.forEach((child, idx) => {
+        const yrs = Math.max(0, (Number(child.targetAge) || 18) - (Number(child.ageNow) || 0));
+        const fv = (Number(child.costNow) || 0) * Math.pow(1 + (Number(child.inf) || 0) / 100, yrs);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-surface2 border border-borderSubtle space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${child.name}" oninput="updateChild(${child.id}, 'name', this.value)"
+              class="bg-transparent text-xs font-bold text-white border-b border-transparent focus:border-white/40 focus:outline-none">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-emerald-400">${fmtRp(fv)}</span>
+              ${state.children.length > 1 ? `<button type="button" onclick="removeChild(${child.id})" class="text-[11px] text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded bg-red-500/10 no-print">Hapus</button>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-textMuted mb-1">Usia Anak Skrg (Thn)</label>
+              <input type="number" min="0" max="22" value="${child.ageNow}" oninput="updateChild(${child.id}, 'ageNow', this.value)"
+                class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-textMuted mb-1">Usia Masuk Kuliah</label>
+              <input type="number" min="5" max="25" value="${child.targetAge}" oninput="updateChild(${child.id}, 'targetAge', this.value)"
+                class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-textMuted mb-1">Biaya Kuliah Skrg (Rp)</label>
+              <input type="number" min="0" step="25000000" value="${child.costNow}" oninput="updateChild(${child.id}, 'costNow', this.value)"
+                class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] text-textMuted mb-1">Inflasi Pendidikan (%)</label>
+              <input type="number" min="0" max="25" step="0.5" value="${child.inf}" oninput="updateChild(${child.id}, 'inf', this.value)"
+                class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      const addBtn = document.getElementById('btn-add-child');
+      if (addBtn) addBtn.classList.toggle('hidden', state.children.length >= 5);
+      calcEducation();
+    }
+
+    function addChild() {
+      if (state.children.length >= 5) return;
+      const nextNum = state.children.length + 1;
+      state.children.push({
+        id: Date.now(),
+        name: `Anak ${nextNum}`,
+        ageNow: 1,
+        targetAge: 18,
+        costNow: 300000000,
+        inf: 10
+      });
+      renderChildrenInputs();
+    }
+
+    function removeChild(id) {
+      if (state.children.length <= 1) return;
+      state.children = state.children.filter(c => c.id !== id);
+      renderChildrenInputs();
+    }
+
+    function updateChild(id, field, val) {
+      const c = state.children.find(x => x.id === id);
+      if (!c) return;
+      c[field] = field === 'name' ? val : Number(val);
+      calcEducation();
+      // Update individual FV label without losing input focus
+      renderChildrenTotalsOnly();
+    }
+
+    function renderChildrenTotalsOnly() {
+      const cards = document.querySelectorAll('#children-list > div');
+      state.children.forEach((child, idx) => {
+        const yrs = Math.max(0, (Number(child.targetAge) || 18) - (Number(child.ageNow) || 0));
+        const fv = (Number(child.costNow) || 0) * Math.pow(1 + (Number(child.inf) || 0) / 100, yrs);
+        const span = cards[idx]?.querySelector('.text-emerald-400');
+        if (span) span.textContent = fmtRp(fv);
+      });
+    }
+
+    function calcEducation() {
+      let total = 0;
+      let maxYrs = 1;
+      state.children.forEach(c => {
+        const yrs = Math.max(0, (Number(c.targetAge) || 18) - (Number(c.ageNow) || 0));
+        if (yrs > maxYrs) maxYrs = yrs;
+        total += (Number(c.costNow) || 0) * Math.pow(1 + (Number(c.inf) || 0) / 100, yrs);
+      });
+      state.needs.education = total;
+      state.eduMaxYears = Math.max(1, maxYrs);
+      document.getElementById('out-edu-total').textContent = fmtRp(total);
+      if (state.activeTarget.key === 'education') setActiveTarget('education', 'Dana Pendidikan Anak', total, state.eduMaxYears);
+      renderSummary();
+    }
+
+    function calcPension() {
+      const ageNow = Number(document.getElementById('pen-age-now')?.value) || 30;
+      const ageRet = Number(document.getElementById('pen-age-retire')?.value) || 55;
+      const duration = Math.max(1, Number(document.getElementById('pen-duration')?.value) || 20);
+      const monthlyNow = Number(document.getElementById('pen-monthly-now')?.value) || 15000000;
+      const inf = Number(document.getElementById('slider-pen-inf')?.value) || 4.5;
+
+      document.getElementById('label-pen-inf').textContent = fmtPct(inf, 1);
+
+      const yrsLeft = Math.max(1, ageRet - ageNow);
+      const monthlyFV = monthlyNow * Math.pow(1 + inf / 100, yrsLeft);
+      const totalPension = monthlyFV * 12 * duration;
+
+      state.needs.pension = totalPension;
+      state.pensionYearsLeft = yrsLeft;
+
+      document.getElementById('out-pen-monthly-fv').textContent = fmtRp(monthlyFV);
+      document.getElementById('out-pen-years-left').textContent = `Dalam ${yrsLeft} tahun lagi (Usia ${ageRet} thn)`;
+      document.getElementById('out-pen-total').textContent = fmtRp(totalPension);
+
+      if (state.activeTarget.key === 'pension') setActiveTarget('pension', 'Pension Fund', totalPension, yrsLeft);
+      renderSummary();
+    }
+
+    function calcMultiplier() {
+      const asset = Number(document.getElementById('mult-asset')?.value) || 0;
+      const pct = Number(document.getElementById('mult-alloc-pct')?.value) || 10;
+      const lev = Number(document.getElementById('mult-leverage')?.value) || 5;
+
+      const premi = asset * (pct / 100);
+      const up = premi * lev;
+      const total = asset + up;
+
+      state.needs.multiplierPremi = premi;
+      document.getElementById('out-mult-premi').textContent = fmtRp(premi);
+      document.getElementById('out-mult-up').textContent = fmtRp(up);
+      document.getElementById('out-mult-total').textContent = fmtRp(total);
+
+      if (state.activeTarget.key === 'multiplier') setActiveTarget('multiplier', 'Asset Multiplication (Alokasi Premi)', premi, 5);
+      renderSummary();
+    }
+
+    function setTotalIncomeMode(yrs) {
+      state.totalIncomeMode = yrs;
+      const b3 = document.getElementById('btn-tot-inc3');
+      const b5 = document.getElementById('btn-tot-inc5');
+      if (b3 && b5) {
+        b3.className = yrs === 3 ? 'px-2.5 py-1 rounded-lg bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-lg text-textMuted font-semibold';
+        b5.className = yrs === 5 ? 'px-2.5 py-1 rounded-lg bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-lg text-textMuted font-semibold';
+      }
+      renderSummary();
+    }
+
+    function toggleSummaryItem(key) {
+      state.summaryChecked[key] = !state.summaryChecked[key];
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const list = document.getElementById('summary-checklist');
+      if (!list) return;
+
+      const items = [
+        { key: 'liabilities', label: 'Liabilities', amount: state.needs.liabilities },
+        { key: 'income', label: `Income Replacement (${state.totalIncomeMode} Thn)`, amount: state.totalIncomeMode === 3 ? state.needs.income3 : state.needs.income5 },
+        { key: 'inheritance', label: 'Final Inheritance + Funeral Fee', amount: state.needs.inheritance },
+        { key: 'education', label: 'Education', amount: state.needs.education },
+        { key: 'pension', label: 'Pension Fund', amount: state.needs.pension },
+        { key: 'multiplier', label: '+ Asset Multiplication (Alokasi Premi)', amount: state.needs.multiplierPremi }
+      ];
+
+      let grand = 0;
+      list.innerHTML = '';
+      items.forEach(item => {
+        const checked = !!state.summaryChecked[item.key];
+        if (checked) grand += item.amount;
+        const row = document.createElement('label');
+        row.className = `flex items-center justify-between gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+          checked ? 'bg-surface2 border-white/25' : 'bg-surface2/50 border-borderSubtle opacity-70'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSummaryItem('${item.key}')"
+              class="w-4 h-4 rounded accent-white shrink-0">
+            <span class="text-xs sm:text-sm font-semibold text-white truncate">${item.label}</span>
+          </div>
+          <span class="text-xs sm:text-sm font-extrabold text-white shrink-0">${fmtRp(item.amount)}</span>
+        `;
+        list.appendChild(row);
+      });
+
+      state.needs.grandTotal = grand;
+      document.getElementById('out-grand-total').textContent = fmtRp(grand);
+      if (state.activeTarget.key === 'grandTotal') setActiveTarget('grandTotal', 'Total Kebutuhan Terpilih', grand, state.activeTarget.years);
+    }
+
+    // ---------- TAB 2: INSTRUMEN KONVENSIONAL ----------
+    function setTab2Mode(mode) {
+      state.tab2Mode = mode;
+      const isPmt = mode === 'pmt';
+      document.getElementById('t2-control-pmt')?.classList.toggle('hidden', !isPmt);
+      document.getElementById('t2-control-time')?.classList.toggle('hidden', isPmt);
+
+      document.getElementById('btn-t2-mode-pmt').className = isPmt
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-black transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted hover:text-white transition';
+      document.getElementById('btn-t2-mode-time').className = !isPmt
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-black transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-textMuted hover:text-white transition';
+      renderTab2();
+    }
+
+    function onTab2TargetEdit(val) {
+      state.activeTarget.amount = Math.max(0, Number(val) || 0);
+      document.getElementById('sticky-target-value').textContent = fmtRp(state.activeTarget.amount);
+      renderTab2();
+    }
+
+    function onTab2YearsChange(val) {
+      state.activeTarget.years = Math.max(1, Number(val) || 5);
+      document.getElementById('t2-years-label').textContent = `${state.activeTarget.years} Tahun`;
+      renderTab2();
+    }
+
+    function onTab2MonthlyManual(val) {
+      const n = Math.max(100000, Number(val) || 100000);
+      state.tab2MonthlySaving = n;
+      const sl = document.getElementById('t2-monthly-slider');
+      if (sl) sl.value = Math.min(Number(sl.max), n);
+      renderTab2();
+    }
+
+    function onTab2MonthlySlider(val) {
+      state.tab2MonthlySaving = Number(val) || 5000000;
+      const inp = document.getElementById('t2-monthly-input');
+      if (inp) inp.value = state.tab2MonthlySaving;
+      renderTab2();
+    }
+
+    function toggleInstrument(id) {
+      const inst = state.instruments.find(i => i.id === id);
+      if (!inst) return;
+      const activeCount = state.instruments.filter(i => i.active).length;
+      if (inst.active && activeCount <= 1) return;
+      inst.active = !inst.active;
+      renderTab2();
+    }
+
+    function updateInstrumentRate(id, val) {
+      const inst = state.instruments.find(i => i.id === id);
+      if (!inst) return;
+      inst.rate = Math.max(0, Number(val) || 0);
+      renderTab2CardsOnly();
+    }
+
+    function renderTab2() {
+      const chipsEl = document.getElementById('instrument-chips');
+      const selectEl = document.getElementById('t2-risk-instrument-select');
+      if (chipsEl) {
+        chipsEl.innerHTML = '';
+        state.instruments.forEach(inst => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => toggleInstrument(inst.id);
+          btn.className = inst.active
+            ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-black transition'
+            : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface2 border border-borderSubtle text-textMuted hover:text-white transition';
+          btn.textContent = `${inst.name} (${fmtPct(inst.rate, 1)})`;
+          chipsEl.appendChild(btn);
+        });
+      }
+
+      if (selectEl) {
+        selectEl.innerHTML = '';
+        state.instruments.forEach(inst => {
+          const opt = document.createElement('option');
+          opt.value = inst.id;
+          opt.textContent = `${inst.name} (${fmtPct(inst.rate, 1)}/thn)`;
+          if (inst.id === state.selectedRiskInstId) opt.selected = true;
+          selectEl.appendChild(opt);
+        });
+      }
+
+      renderTab2CardsOnly();
+    }
+
+    function renderTab2CardsOnly() {
+      const grid = document.getElementById('instrument-cards');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const target = state.activeTarget.amount;
+      const years = state.activeTarget.years;
+
+      state.instruments.filter(i => i.active).forEach(inst => {
+        const card = document.createElement('div');
+        card.className = 'bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3 print-card';
+
+        if (state.tab2Mode === 'pmt') {
+          const reqMonthly = calcRequiredMonthlySaving(target, inst.rate, years);
+          const totalModal = reqMonthly * years * 12;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">${inst.name}</h3>
+                <p class="text-[11px] text-textMuted mt-0.5">${inst.note}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input type="number" step="0.1" min="0" max="50" value="${inst.rate}" onchange="updateInstrumentRate('${inst.id}', this.value)"
+                  class="w-14 text-right bg-surface2 border border-borderSubtle rounded-lg px-1.5 py-1 text-xs font-bold text-white">
+                <span class="text-[11px] text-textMuted">%</span>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-surface2 border border-borderSubtle">
+              <div class="text-[11px] text-textMuted">Wajib Nabung / Bulan (untuk ${years} Thn)</div>
+              <div class="text-xl font-extrabold text-white mt-0.5">${fmtRp(reqMonthly)}</div>
+              <div class="text-[11px] text-textMuted mt-1">Total modal disetor: ${fmtRp(totalModal)}</div>
+            </div>
+            <button type="button" onclick="sendInstrumentToRisk('${inst.id}', ${Math.round(reqMonthly)})"
+              class="w-full py-2 rounded-xl bg-surface2 border border-red-500/35 text-red-400 text-xs font-bold hover:bg-red-500 hover:text-white transition no-print">
+              Uji Risiko Instrumen Ini &rarr;
+            </button>
+          `;
+        } else {
+          const reqYears = calcYearsToReachTarget(target, state.tab2MonthlySaving, inst.rate);
+          const finishAge = state.participantAge + reqYears;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">${inst.name}</h3>
+                <p class="text-[11px] text-textMuted mt-0.5">${inst.note}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input type="number" step="0.1" min="0" max="50" value="${inst.rate}" onchange="updateInstrumentRate('${inst.id}', this.value)"
+                  class="w-14 text-right bg-surface2 border border-borderSubtle rounded-lg px-1.5 py-1 text-xs font-bold text-white">
+                <span class="text-[11px] text-textMuted">%</span>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-surface2 border border-borderSubtle">
+              <div class="text-[11px] text-textMuted">Waktu Dibutuhkan (Nabung ${fmtShortRp(state.tab2MonthlySaving)}/bln)</div>
+              <div class="text-xl font-extrabold text-white mt-0.5">${reqYears.toFixed(1).replace('.', ',')} Tahun</div>
+              <div class="text-[11px] text-textMuted mt-1">Tercapai di perkiraan usia ${Math.round(finishAge)} tahun</div>
+            </div>
+            <button type="button" onclick="sendInstrumentToRisk('${inst.id}', ${Math.round(state.tab2MonthlySaving)})"
+              class="w-full py-2 rounded-xl bg-surface2 border border-red-500/35 text-red-400 text-xs font-bold hover:bg-red-500 hover:text-white transition no-print">
+              Uji Risiko Instrumen Ini &rarr;
+            </button>
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function onRiskInstrumentSelect(id) {
+      state.selectedRiskInstId = id;
+    }
+
+    function sendInstrumentToRisk(instId, monthlyAmount) {
+      state.selectedRiskInstId = instId;
+      const inst = state.instruments.find(i => i.id === instId) || state.instruments[1];
+      document.getElementById('risk-monthly-input').value = Math.max(100000, Math.round(monthlyAmount));
+      document.getElementById('risk-rate-input').value = inst.rate;
+      document.getElementById('risk-inst-badge').textContent = `${inst.name} (${fmtPct(inst.rate, 1)}/thn)`;
+      switchProteksiTab(3);
+    }
+
+    function goToRiskWithSelected() {
+      const inst = state.instruments.find(i => i.id === state.selectedRiskInstId) || state.instruments[1];
+      const monthly = state.tab2Mode === 'pmt'
+        ? calcRequiredMonthlySaving(state.activeTarget.amount, inst.rate, state.activeTarget.years)
+        : state.tab2MonthlySaving;
+      sendInstrumentToRisk(inst.id, monthly);
+    }
+
+    // ---------- TAB 3: SIMULASI RISIKO ----------
+    function onRiskMonthlyChange(val) {
+      calcRiskSim();
+    }
+
+    function setRiskMonth(m) {
+      const sl = document.getElementById('risk-month-slider');
+      if (sl) sl.value = m;
+      calcRiskSim();
+    }
+
+    function calcRiskSim() {
+      const monthly = Number(document.getElementById('risk-monthly-input')?.value) || 0;
+      const rate = Number(document.getElementById('risk-rate-input')?.value) || 0;
+      const sl = document.getElementById('risk-month-slider');
+      const maxMonths = Math.max(12, Math.min(240, state.activeTarget.years * 12));
+      if (sl) {
+        sl.max = maxMonths;
+        if (Number(sl.value) > maxMonths) sl.value = Math.min(3, maxMonths);
+      }
+      const month = Number(sl?.value) || 3;
+      const target = state.activeTarget.amount;
+
+      const saved = calcFVAnnuityMonthly(monthly, rate, month);
+      const gap = Math.max(0, target - saved);
+      const pctSaved = target > 0 ? Math.min(100, (saved / target) * 100) : 0;
+      const pctGap = Math.max(0, 100 - pctSaved);
+
+      document.getElementById('risk-month-label').textContent = `Bulan ke-${month}`;
+      document.getElementById('out-risk-saved').textContent = fmtRp(saved);
+      document.getElementById('out-risk-target').textContent = fmtRp(target);
+      document.getElementById('out-risk-gap').textContent = gap > 0 ? `-${fmtRp(gap)}` : 'Rp 0 (Aman)';
+      document.getElementById('risk-bar-saved').style.width = `${Math.max(1, pctSaved)}%`;
+      document.getElementById('risk-pct-saved').textContent = `Terkumpul: ${fmtPct(pctSaved, 1)}`;
+      document.getElementById('risk-pct-gap').textContent = `Kekurangan: ${fmtPct(pctGap, 1)}`;
+
+      document.getElementById('risk-q-month').textContent = `Bulan ke-${month}`;
+      document.getElementById('risk-q-gap').textContent = fmtRp(gap);
+
+      const dots = document.getElementById('risk-timeline-dots');
+      if (dots) {
+        const presets = [1, 3, 6, 12, 24, 36].filter(m => m <= maxMonths);
+        dots.innerHTML = presets.map(m => `
+          <button type="button" onclick="setRiskMonth(${m})"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+              m === month ? 'bg-red-500 text-white' : 'bg-surface2 border border-borderSubtle text-textMuted hover:text-white'
+            }">Bln ${m}</button>
+        `).join('');
+      }
+    }
+
+    function toggleDisc(btn) {
+      btn.classList.toggle('ring-2');
+      btn.classList.toggle('ring-white');
+    }
+
+    // ---------- MODE KARIER NAVIGATION ----------
+    function switchCareerPhase(phase) {
+      state.careerPhase = phase;
+      const isY = phase === 'young';
+      document.getElementById('career-phase-young')?.classList.toggle('hidden', !isY);
+      document.getElementById('career-phase-senior')?.classList.toggle('hidden', isY);
+      document.getElementById('btn-phase-young').className = isY
+        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-black transition'
+        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-textMuted hover:text-white transition';
+      document.getElementById('btn-phase-senior').className = !isY
+        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-black transition'
+        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-textMuted hover:text-white transition';
+      if (isY) calcCareerYoung();
+      else calcCareerSenior();
+    }
+
+    function switchCareerYoungStep(step) {
+      state.careerYoungStep = step;
+      document.getElementById('cy-step-1')?.classList.toggle('hidden', step !== 1);
+      document.getElementById('cy-step-2')?.classList.toggle('hidden', step !== 2);
+      document.getElementById('btn-cy-step1').className = step === 1
+        ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-black transition'
+        : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-surface border border-borderSubtle text-textMuted hover:text-white transition';
+      document.getElementById('btn-cy-step2').className = step === 2
+        ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-black transition'
+        : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-surface border border-borderSubtle text-textMuted hover:text-white transition';
+      if (step === 2) calcCareerYoung();
+    }
+
+    function switchCareerSeniorStep(step) {
+      state.careerSeniorStep = step;
+      document.getElementById('cs-step-1')?.classList.toggle('hidden', step !== 1);
+      document.getElementById('cs-step-2')?.classList.toggle('hidden', step !== 2);
+      document.getElementById('btn-cs-step1').className = step === 1
+        ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-black transition'
+        : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-surface border border-borderSubtle text-textMuted hover:text-white transition';
+      document.getElementById('btn-cs-step2').className = step === 2
+        ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-black transition'
+        : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-surface border border-borderSubtle text-textMuted hover:text-white transition';
+      if (step === 2) calcCareerSenior();
+    }
+
+    function setBaseCommission(rate) {
+      state.baseCommission = rate;
+      ['cy', 'cs'].forEach(prefix => {
+        const b20 = document.getElementById(`${prefix}-bc-20`);
+        const b23 = document.getElementById(`${prefix}-bc-2325`);
+        if (b20 && b23) {
+          b20.className = rate === 0.20
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-black transition'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold text-textMuted hover:text-white transition';
+          b23.className = rate === 0.2325
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-black transition'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold text-textMuted hover:text-white transition';
+        }
+      });
+      calcCareerYoung();
+      calcCareerSenior();
+    }
+
+    function setCareerPath(phase, path) {
+      if (phase === 'young') state.careerPathYoung = path;
+      else state.careerPathSenior = path;
+
+      const prefix = phase === 'young' ? 'cy' : 'cs';
+      const isPersonal = path === 'personal';
+      document.getElementById(`${prefix}-controls-personal`)?.classList.toggle('hidden', !isPersonal);
+      document.getElementById(`${prefix}-controls-agency`)?.classList.toggle('hidden', isPersonal);
+      document.getElementById(`${prefix}-path-personal`).className = isPersonal
+        ? 'py-2 rounded-lg text-xs font-bold bg-white text-black transition'
+        : 'py-2 rounded-lg text-xs font-bold text-textMuted hover:text-white transition';
+      document.getElementById(`${prefix}-path-agency`).className = !isPersonal
+        ? 'py-2 rounded-lg text-xs font-bold bg-white text-black transition'
+        : 'py-2 rounded-lg text-xs font-bold text-textMuted hover:text-white transition';
+
+      if (phase === 'young') calcCareerYoung();
+      else calcCareerSenior();
+    }
+
+    function onCyMoneyManual(which, val) {
+      const n = Math.max(0, Number(val) || 0);
+      const sl = document.getElementById(which === 'salary' ? 'cy-salary-slider' : 'cy-target-slider');
+      if (sl) sl.value = Math.min(Number(sl.max), n);
+      calcCareerYoung();
+    }
+
+    function onCyMoneySlider(which, val) {
+      const inp = document.getElementById(which === 'salary' ? 'cy-salary-now' : 'cy-target-income');
+      if (inp) inp.value = val;
+      calcCareerYoung();
+    }
+
+    function onCsSaveManual(val) {
+      const n = Math.max(300000, Number(val) || 300000);
+      const sl = document.getElementById('cs-save-slider');
+      if (sl) sl.value = Math.min(Number(sl.max), n);
+      calcCareerSenior();
+    }
+
+    function onCsSaveSlider(val) {
+      const inp = document.getElementById('cs-save-now');
+      if (inp) inp.value = val;
+      calcCareerSenior();
+    }
+
+    function onPersonalAlpManual(phase, val) {
+      const prefix = phase === 'young' ? 'cy' : 'cs';
+      const n = Math.max(50000000, Number(val) || 300000000);
+      const sl = document.getElementById(`${prefix}-personal-alp-slider`);
+      if (sl) sl.value = Math.min(Number(sl.max), n);
+      if (phase === 'young') calcCareerYoung();
+      else calcCareerSenior();
+    }
+
+    function onPersonalAlpSlider(phase, val) {
+      const prefix = phase === 'young' ? 'cy' : 'cs';
+      const inp = document.getElementById(`${prefix}-personal-alp-input`);
+      if (inp) inp.value = val;
+      if (phase === 'young') calcCareerYoung();
+      else calcCareerSenior();
+    }
+
+    // ---------- BUSINESS INCOME MODELS (PERSONAL SALES VS AGENCY BUILDER) ----------
+    function computePersonalSalesMonthlySeries(alpPerYear, baseComm) {
+      // Penjualan pribadi murni:
+      // Thn 1: Komisi pribadi (BaseComm * ALP / 12)
+      // Thn 2+: Komisi pribadi 24 bln (2x) + jika ALP >= 300jt, penjualan pribadi mulai Thn 2 ikut masuk OR Unit (55% * BaseComm)
+      // Akumulasi OR Unit tahun berjalan + tahun sebelumnya mulai Thn ke-3 (tanpa OR Generasi)
+      const commPerYearMonthly = (baseComm * alpPerYear) / 12;
+      const orUnitRate = 0.55 * baseComm;
+      const qualifiesBP = alpPerYear >= 300000000;
+      const series = [];
+
+      for (let y = 1; y <= 5; y++) {
+        const personalComm = y === 1 ? commPerYearMonthly : commPerYearMonthly * 2;
+        let orUnit = 0;
+        if (qualifiesBP && y >= 2) {
+          const orUnitSingle = (orUnitRate * alpPerYear) / 12;
+          orUnit = y === 2 ? orUnitSingle : orUnitSingle * 2;
+        }
+        series.push(Math.round(personalComm + orUnit));
+      }
+      return series;
+    }
+
+    function computeAgencyBuilderMonthlySeries(rekrutPerYear, alpPerPerson, realizationPct, baseComm) {
+      const real = realizationPct / 100;
+      const commPersonalSingle = (baseComm * alpPerPerson) / 12;
+      const orUnitRate = 0.55 * baseComm;
+      const orGenRate = 0.20 * baseComm;
+      const series = [];
+
+      for (let y = 1; y <= 5; y++) {
+        const personalComm = y === 1 ? commPersonalSingle : commPersonalSingle * 2;
+        const unitAlpSingle = rekrutPerYear * alpPerPerson * real;
+        const orUnitSingle = (orUnitRate * unitAlpSingle) / 12;
+        const orUnit = y === 1 ? orUnitSingle : orUnitSingle * 2;
+
+        // Generasi 1-8 mulai Tahun ke-2 (tumbuh bertahap)
+        let bpGenCount = 0;
+        if (y === 2) bpGenCount = Math.max(1, Math.round(rekrutPerYear * 0.5));
+        else if (y === 3) bpGenCount = Math.max(2, Math.round(rekrutPerYear * 1.2));
+        else if (y === 4) bpGenCount = Math.max(4, Math.round(rekrutPerYear * 2.5));
+        else if (y === 5) bpGenCount = Math.max(7, Math.round(rekrutPerYear * 4.5));
+
+        const orGen = y >= 2 ? ((orGenRate * (bpGenCount * (rekrutPerYear * alpPerPerson) * real)) / 12) : 0;
+        series.push(Math.round(personalComm + orUnit + orGen));
+      }
+      return series;
+    }
+
+    function buildFormulaHTML(path, baseComm) {
+      const bcPct = fmtPct(baseComm * 100, 2);
+      const orUnitPct = fmtPct(0.55 * baseComm * 100, 2);
+      const orGenPct = fmtPct(0.20 * baseComm * 100, 2);
+      const disclaimer = `<p class="text-[11px] text-textMuted italic pt-2 border-t border-borderSubtle">*Disclaimer: Simulasi ini bersifat edukatif. Hasil aktual bergantung pada konsistensi aktivitas, kualitas rekrutmen, dan persistensi polis.</p>`;
+
+      if (path === 'personal') {
+        return `
+          <p><strong class="text-white">Personal Sales (Penjualan Pribadi):</strong></p>
+          <p>1. <strong class="text-white">Komisi Pribadi:</strong> ${bcPct} &times; ALP Pribadi / 12 bulan (dibayar selama 24 bulan, sehingga mulai Tahun ke-2 terakumulasi 2 tahun berjalan).</p>
+          <p>2. <strong class="text-white">OR Unit Pribadi (Mulai Thn ke-2 jika capai target &ge; Rp 300 jt ALP):</strong> 55% &times; Base Commission (${orUnitPct}) &times; ALP Pribadi / 12 bulan (akumulasi tahun berjalan + tahun sebelumnya mulai Thn ke-3, tanpa OR Generasi).</p>
+          ${disclaimer}
+        `;
+      }
+
+      return `
+        <p>1. <strong class="text-white">Komisi Pribadi:</strong> ${bcPct} &times; ALP Pribadi / 12 bulan (dibayar 24 bulan).</p>
+        <p>2. <strong class="text-white">OR Unit (Thn 1+):</strong> 55% &times; Base Commission (${orUnitPct}) &times; (Rekrut &times; ALP) / 12 bulan (akumulasi tahun berjalan + tahun sebelumnya mulai Thn ke-2), dikalikan Tingkat Realisasi Tim.</p>
+        <p>3. <strong class="text-white">OR Generasi 1–8 (Thn 2+):</strong> 20% &times; Base Commission (${orGenPct}) &times; (Jumlah BP Gen 1–8 &times; Omset Unit) / 12 bulan, dikalikan Tingkat Realisasi Tim agar mencerminkan churn realistis di lapangan.</p>
+        ${disclaimer}
+      `;
+    }
+
+    // ---------- FASE 20-34 CALCULATION ----------
+    function calcCareerYoung() {
+      const ageNow = Number(document.getElementById('cy-age-now')?.value) || 25;
+      const ageTarget = Number(document.getElementById('cy-age-target')?.value) || 40;
+      const salaryNow = Number(document.getElementById('cy-salary-now')?.value) || 8000000;
+      const targetIncome = Number(document.getElementById('cy-target-income')?.value) || 50000000;
+      const raisePct = Number(document.getElementById('cy-raise-slider')?.value) || 7;
+
+      const yearsLeft = Math.max(1, ageTarget - ageNow);
+      const projSalary = salaryNow * Math.pow(1 + raisePct / 100, yearsLeft);
+      const gap = Math.max(0, targetIncome - projSalary);
+      const reqRaise = salaryNow > 0 && targetIncome > salaryNow
+        ? (Math.pow(targetIncome / salaryNow, 1 / yearsLeft) - 1) * 100
+        : 0;
+
+      document.getElementById('cy-raise-label').textContent = `${fmtPct(raisePct, 1)} / thn`;
+      document.getElementById('cy-out-years').textContent = `${yearsLeft} Tahun`;
+      document.getElementById('cy-proj-title').textContent = `Proyeksi Gaji di Usia ${ageTarget} Thn`;
+      document.getElementById('cy-out-proj').textContent = fmtRp(projSalary);
+      document.getElementById('cy-out-gap').textContent = gap > 0 ? `-${fmtRp(gap)}` : 'Tercapai';
+      document.getElementById('cy-out-req-raise').textContent = `${fmtPct(reqRaise, 1)} / thn`;
+
+      // Additional Needs Calculation
+      const wedYears = Math.max(1, Number(document.getElementById('an-wed-years')?.value) || 4);
+      const wedCost = Number(document.getElementById('an-wed-cost')?.value) || 0;
+      const wedInf = Number(document.getElementById('an-wed-inf')?.value) || 0;
+      const wedFV = wedCost * Math.pow(1 + wedInf / 100, wedYears);
+      const wedMonthly = wedFV / (wedYears * 12);
+
+      const travelYr = Number(document.getElementById('an-travel-yr')?.value) || 0;
+      const travelMo = travelYr / 12;
+      const vehicleMo = Number(document.getElementById('an-vehicle-mo')?.value) || 0;
+      const ortuMo = Number(document.getElementById('an-ortu-mo')?.value) || 0;
+
+      const housePrice = Number(document.getElementById('an-house-price')?.value) || 0;
+      const houseDpPct = Number(document.getElementById('an-house-dp')?.value) || 20;
+      const houseTenor = Math.max(1, Number(document.getElementById('an-house-tenor')?.value) || 15);
+      const houseRate = Number(document.getElementById('an-house-rate')?.value) || 8;
+      const houseDpRp = housePrice * (houseDpPct / 100);
+      const houseLoan = Math.max(0, housePrice - houseDpRp);
+      const houseKprMo = calcMonthlyMortgage(houseLoan, houseRate, houseTenor);
+      const dpMonthlyCap = Math.max(1, salaryNow * 0.3);
+      const dpYearsNeeded = houseDpRp > 0 ? (houseDpRp / dpMonthlyCap) / 12 : 0;
+
+      const totalAdditionalMo = wedMonthly + travelMo + vehicleMo + ortuMo + houseKprMo;
+      // Ideal salary assumes additional needs + ~35% biaya hidup rutin
+      const idealSalary = totalAdditionalMo / 0.65;
+      const gapIdeal = Math.max(0, idealSalary - salaryNow);
+
+      document.getElementById('an-wed-fv').textContent = fmtRp(wedFV);
+      document.getElementById('an-wed-pmt').textContent = `${fmtRp(wedMonthly)}/bln`;
+      document.getElementById('an-house-dp-rp').textContent = fmtRp(houseDpRp);
+      document.getElementById('an-house-dp-time').textContent = `${dpYearsNeeded.toFixed(1).replace('.', ',')} thn`;
+      document.getElementById('an-house-kpr').textContent = `${fmtRp(houseKprMo)}/bln`;
+      document.getElementById('an-total-mo').textContent = fmtRp(totalAdditionalMo);
+      document.getElementById('an-ideal-salary').textContent = fmtRp(idealSalary);
+      document.getElementById('an-gap-salary').textContent = gapIdeal > 0 ? `-${fmtRp(gapIdeal)}` : 'Tercukupi';
+
+      // Step 2: Business Simulation
+      const rekrut = Number(document.getElementById('cy-ag-rekrut')?.value) || 3;
+      const agAlp = Number(document.getElementById('cy-ag-alp')?.value) || 300000000;
+      const agReal = Number(document.getElementById('cy-ag-real')?.value) || 30;
+      document.getElementById('cy-ag-rekrut-label').textContent = `${rekrut} orang`;
+      document.getElementById('cy-ag-alp-label').textContent = fmtShortRp(agAlp);
+      document.getElementById('cy-ag-real-label').textContent = `${agReal}%`;
+
+      const personalAlp = Number(document.getElementById('cy-personal-alp-input')?.value) || 300000000;
+      const bizSeries = state.careerPathYoung === 'personal'
+        ? computePersonalSalesMonthlySeries(personalAlp, state.baseCommission)
+        : computeAgencyBuilderMonthlySeries(rekrut, agAlp, agReal, state.baseCommission);
+
+      const empSeries = [1, 2, 3, 4, 5].map(y => Math.round(salaryNow * Math.pow(1 + raisePct / 100, y)));
+      const targetSeries = [1, 2, 3, 4, 5].map(() => targetIncome);
+
+      const hitYearIdx = bizSeries.findIndex(v => v >= targetIncome);
+      const msEl = document.getElementById('cy-milestone-text');
+      if (msEl) {
+        msEl.textContent = hitYearIdx >= 0
+          ? `Target Income ${fmtShortRp(targetIncome)}/bln tercapai di Tahun ke-${hitYearIdx + 1}!`
+          : `Tahun ke-5 mencapai ${fmtShortRp(bizSeries[4])}/bln (naikkan ALP atau aktifkan jalur Agency Builder).`;
+      }
+      document.getElementById('cy-y5-income').textContent = `Thn 5: ${fmtRp(bizSeries[4])}/bln`;
+      document.getElementById('cy-formula-content').innerHTML = buildFormulaHTML(state.careerPathYoung, state.baseCommission);
+
+      renderCareerChart('young', 'chart-career-young', empSeries, bizSeries, targetSeries, 'Jalur Karyawan', state.careerPathYoung === 'personal' ? 'Personal Sales' : 'Agency Builder', 'Target Mapan');
+    }
+
+    // ---------- FASE 35-55 CALCULATION ----------
+    function calcCareerSenior() {
+      const ageNow = Number(document.getElementById('cs-age-now')?.value) || 42;
+      const ageRet = Number(document.getElementById('cs-age-retire')?.value) || 55;
+      const tPen = Number(document.getElementById('cs-target-pension')?.value) || 0;
+      const tEdu = Number(document.getElementById('cs-target-edu')?.value) || 0;
+      const saveNow = Number(document.getElementById('cs-save-now')?.value) || 5000000;
+      const retRate = Number(document.getElementById('cs-return-rate')?.value) || 7;
+
+      const yrsLeft = Math.max(1, ageRet - ageNow);
+      const totalNeed = tPen + tEdu;
+      const reqSave = calcRequiredMonthlySaving(totalNeed, retRate, yrsLeft);
+      const deficit = Math.max(0, reqSave - saveNow);
+
+      document.getElementById('cs-out-years').textContent = `${yrsLeft} Tahun`;
+      document.getElementById('cs-out-total').textContent = fmtRp(totalNeed);
+      document.getElementById('cs-out-req').textContent = fmtRp(reqSave);
+      document.getElementById('cs-out-deficit').textContent = deficit > 0 ? `-${fmtRp(deficit)}` : 'Rp 0 (Aman)';
+
+      const rekrut = Number(document.getElementById('cs-ag-rekrut')?.value) || 3;
+      const agAlp = Number(document.getElementById('cs-ag-alp')?.value) || 300000000;
+      const agReal = Number(document.getElementById('cs-ag-real')?.value) || 30;
+      document.getElementById('cs-ag-rekrut-label').textContent = `${rekrut} orang`;
+      document.getElementById('cs-ag-alp-label').textContent = fmtShortRp(agAlp);
+      document.getElementById('cs-ag-real-label').textContent = `${agReal}%`;
+
+      const personalAlp = Number(document.getElementById('cs-personal-alp-input')?.value) || 300000000;
+      const bizSeries = state.careerPathSenior === 'personal'
+        ? computePersonalSalesMonthlySeries(personalAlp, state.baseCommission)
+        : computeAgencyBuilderMonthlySeries(rekrut, agAlp, agReal, state.baseCommission);
+
+      const curSeries = [1, 2, 3, 4, 5].map(() => saveNow);
+      const targetSeries = [1, 2, 3, 4, 5].map(() => Math.round(deficit));
+
+      const hitYearIdx = bizSeries.findIndex(v => v >= deficit);
+      const msEl = document.getElementById('cs-milestone-text');
+      if (msEl) {
+        msEl.textContent = deficit <= 0
+          ? 'Kapasitas nabung saat ini sudah mencukupi—bisnis menjadi akselerator kebebasan finansial!'
+          : (hitYearIdx >= 0
+            ? `Defisit ${fmtShortRp(deficit)}/bln tertutup penuh di Tahun ke-${hitYearIdx + 1}!`
+            : `Tahun ke-5 menghasilkan tambahan ${fmtShortRp(bizSeries[4])}/bln untuk menutup defisit.`);
+      }
+      document.getElementById('cs-y5-income').textContent = `Thn 5: ${fmtRp(bizSeries[4])}/bln`;
+      document.getElementById('cs-formula-content').innerHTML = buildFormulaHTML(state.careerPathSenior, state.baseCommission);
+
+      renderCareerChart('senior', 'chart-career-senior', curSeries, bizSeries, targetSeries, 'Nabung Saat Ini', state.careerPathSenior === 'personal' ? 'Personal Sales' : 'Agency Builder', 'Defisit Bulanan');
+    }
+
+    function renderCareerChart(chartKey, canvasId, baseSeries, bizSeries, targetSeries, baseLabel, bizLabel, targetLabel) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (state.charts[chartKey]) {
+        state.charts[chartKey].destroy();
+      }
+
+      state.charts[chartKey] = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: ['Thn 1', 'Thn 2', 'Thn 3', 'Thn 4', 'Thn 5'],
+          datasets: [
+            {
+              label: bizLabel,
+              data: bizSeries,
+              borderColor: '#10B981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 3,
+              tension: 0.3,
+              fill: true,
+              pointRadius: 4
+            },
+            {
+              label: baseLabel,
+              data: baseSeries,
+              borderColor: '#A1A1AA',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.25,
+              pointRadius: 3
+            },
+            {
+              label: targetLabel,
+              data: targetSeries,
+              borderColor: '#EF4444',
+              borderWidth: 2,
+              borderDash: [3, 3],
+              tension: 0,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#E4E4E7', font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtRp(ctx.parsed.y)}/bln`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#A1A1AA', font: { size: 11 } },
+              grid: { color: 'rgba(255,255,255,0.05)' }
+            },
+            y: {
+              ticks: {
+                color: '#A1A1AA',
+                font: { size: 10 },
+                callback: (v) => fmtShortRp(v)
+              },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            }
+          }
+        }
+      });
+    }
+
+    // ---------- INITIALIZE APP ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      initAntiInspectProtection();
+      updateParticipant();
+      calcLiabilities();
+      calcIncomeReplacement();
+      setFuneralType('muslim');
+      renderChildrenInputs();
+      calcPension();
+      calcMultiplier();
+      setActiveTarget('income5', 'Income Replacement (5 Thn)', state.needs.income5, 5);
+      renderTab2();
+      calcRiskSim();
+      calcCareerYoung();
+      calcCareerSenior();
+      initSupabaseAuth();
+    });
   </script>
 </body>
 </html>
