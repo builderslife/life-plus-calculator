@@ -270,7 +270,7 @@
           </div>
         </div>
         <div>
-          <label for="reset-kode-agensi" class="block text-[11px] text-textMuted uppercase tracking-wider mb-1">Re-Type Password</label>
+          <label for="reset-kode-agensi" class="block text-[11px] text-textMuted uppercase tracking-wider mb-1">Re-Type Password Baru</label>
           <div class="relative">
             <input id="reset-kode-agensi" type="password" required autocomplete="off" placeholder="••••••••"
               class="w-full bg-surface2 border border-borderSubtle rounded-xl pl-3.5 pr-16 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/50">
@@ -643,18 +643,36 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-base border border-borderSubtle rounded-xl p-3.5">
+            <!-- Asumsi Waktu Waris & Inflasi -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-textMuted mb-1">Asumsi Diwariskan Berapa Tahun Lagi? (Thn)</label>
+                <input id="inh-transfer-years" type="number" min="0" max="60" value="15" oninput="calcInheritance()"
+                  class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-bold text-white">
+              </div>
+              <div>
+                <label class="block text-xs text-textMuted mb-1">Asumsi Inflasi / Kenaikan Nilai per Tahun (%)</label>
+                <input id="inh-inflation" type="number" step="0.5" min="0" max="25" value="5" oninput="calcInheritance()"
+                  class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-bold text-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-base border border-borderSubtle rounded-xl p-3.5">
               <div>
                 <div class="text-[11px] text-textMuted">Pajak BPHTB Waris (5%)</div>
-                <div id="out-inh-bphtb" class="text-[16px] font-extrabold text-white mt-0.5">Rp 0</div>
+                <div id="out-inh-bphtb" class="text-[15px] font-extrabold text-white mt-0.5">Rp 0</div>
               </div>
               <div>
                 <div class="text-[11px] text-textMuted">Notaris / BPN / Admin</div>
-                <div id="out-inh-admin" class="text-[16px] font-extrabold text-white mt-0.5">Rp 0</div>
+                <div id="out-inh-admin" class="text-[15px] font-extrabold text-white mt-0.5">Rp 0</div>
               </div>
               <div>
-                <div class="text-[11px] text-textMuted">Subtotal Transfer Harta</div>
-                <div id="out-inh-subtotal" class="text-[16px] font-extrabold text-white mt-0.5">Rp 0</div>
+                <div class="text-[11px] text-textMuted">Subtotal Saat Ini</div>
+                <div id="out-inh-subtotal" class="text-[15px] font-extrabold text-white mt-0.5">Rp 0</div>
+              </div>
+              <div class="sm:border-l sm:border-borderSubtle sm:pl-3">
+                <div class="text-[11px] text-amber-300 font-semibold">Subtotal Proyeksi (<span id="lbl-inh-proj-yrs">15</span> Thn)</div>
+                <div id="out-inh-subtotal-fv" class="text-[15px] font-extrabold text-amber-300 mt-0.5">Rp 0</div>
               </div>
             </div>
 
@@ -758,6 +776,11 @@
               <div>
                 <label class="block text-xs text-textMuted mb-1">Biaya Hidup Bulanan Saat Ini (Rp)</label>
                 <input id="pen-monthly" type="text" value="15.000.000" oninput="formatInputCurrency(this); calcPension();"
+                  class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs text-textMuted mb-1">Asumsi Inflasi / Tahun (%)</label>
+                <input id="pen-inflation" type="number" step="0.1" min="0" max="25" value="5" oninput="calcPension()"
                   class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
               </div>
             </div>
@@ -1222,10 +1245,20 @@
                   <span class="text-xs font-bold text-white">5. Beli Rumah (DP &amp; Estimasi Cicilan KPR)</span>
                   <span class="text-[10px] text-textMuted">Asumsi KPR 15 Thn · Bunga 8%/thn</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                   <div>
-                    <label class="block text-[10px] text-textMuted mb-0.5">Harga Rumah Impian (Rp)</label>
+                    <label class="block text-[10px] text-textMuted mb-0.5">Harga Rumah Skrg (Rp)</label>
                     <input id="an-house-price" type="text" value="1.200.000.000" oninput="formatInputCurrency(this); calcAdditionalNeeds();"
+                      class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-textMuted mb-0.5">Target Beli (Thn Lagi)</label>
+                    <input id="an-house-years" type="number" min="0" max="30" value="5" oninput="calcAdditionalNeeds()"
+                      class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-textMuted mb-0.5">Inflasi Rumah (%/thn)</label>
+                    <input id="an-house-inf" type="number" step="0.5" min="0" max="25" value="5" oninput="calcAdditionalNeeds()"
                       class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
                   </div>
                   <div>
@@ -1234,15 +1267,16 @@
                       class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
                   </div>
                   <div>
-                    <label class="block text-[10px] text-textMuted mb-0.5">% Gaji Disisihkan utk DP</label>
+                    <label class="block text-[10px] text-textMuted mb-0.5">% Gaji utk DP</label>
                     <input id="an-house-save-pct" type="number" min="5" max="80" value="30" oninput="calcAdditionalNeeds()"
                       class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
                   </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1.5 border-t border-borderSubtle/60 text-[11px]">
-                  <div>Total DP: <strong id="an-house-dp-val" class="text-white">Rp 0</strong></div>
-                  <div>Lama Kumpul DP dari Gaji Skrg: <strong id="an-house-dp-time" class="text-amber-300">0 Thn</strong></div>
-                  <div>Estimasi Cicilan KPR: <strong id="an-house-kpr" class="text-amber-300">Rp 0/bln</strong></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1.5 border-t border-borderSubtle/60 text-[11px]">
+                  <div>Harga Rumah Nanti: <strong id="an-house-fv" class="text-white">Rp 0</strong></div>
+                  <div>Estimasi Total DP Nanti: <strong id="an-house-dp-val" class="text-white">Rp 0</strong></div>
+                  <div>Lama Kumpul DP (Gaji Skrg): <strong id="an-house-dp-time" class="text-amber-300">0 Thn</strong></div>
+                  <div>Estimasi Cicilan KPR Nanti: <strong id="an-house-kpr" class="text-amber-300">Rp 0/bln</strong></div>
                 </div>
               </div>
             </div>
@@ -1590,7 +1624,8 @@
       summaryChecked: {
         liabilities: true,
         income: true,
-        inheritance: true,
+        inheritanceTransfer: true,
+        funeralFee: true,
         education: true,
         pension: false,
         multiplier: false
@@ -1602,6 +1637,8 @@
         liabilities: 550000000,
         income3: 0,
         income5: 0,
+        inheritanceTransfer: 0,
+        funeralFee: 0,
         inheritance: 0,
         education: 0,
         pension: 0,
@@ -1968,27 +2005,34 @@
       const asset = parseRupiahInput(document.getElementById('inh-asset').value);
       const npoptkp = parseRupiahInput(document.getElementById('inh-npoptkp').value);
       const adminPct = parseNum(document.getElementById('inh-admin-pct').value) / 100;
-      const years = Math.max(0, parseInt(document.getElementById('inh-years').value, 10) || 0);
-      const r = state.inflation / 100;
+      const transferYears = Math.max(0, parseInt(document.getElementById('inh-transfer-years').value, 10) || 0);
+      const inhInfPct = Math.max(0, parseFloat(document.getElementById('inh-inflation').value) || 0);
+      const rInh = inhInfPct / 100;
+      const funeralYears = Math.max(0, parseInt(document.getElementById('inh-years').value, 10) || 0);
 
       const bphtb = Math.max(0, asset - npoptkp) * 0.05;
       const admin = asset * adminPct;
       const subtotal = bphtb + admin;
+      const subtotalFV = subtotal * Math.pow(1 + rInh, transferYears);
 
       const baseFuneral = state.funeralType === 'muslim' ? 100000000 : 150000000;
       const detailHtml = state.funeralType === 'muslim'
         ? '<strong class="text-white">Paket Muslim (Rp 100 jt):</strong> Kedukaan Rp 10 jt (Paket lengkap pemulasaran muslim, Rumah Kedukaan YBK) + Biaya Makam Rp 90 jt (Single Exclusive B, Al Azhar Memorial Garden).'
         : '<strong class="text-white">Paket Non-Muslim (Rp 150 jt):</strong> Rumah Duka Rp 40 jt (Paket Silver Plus, Grand Heaven) + Biaya Makam Rp 110 jt (San Diego Hills Universal).';
       document.getElementById('funeral-detail-box').innerHTML = detailHtml;
-      document.getElementById('lbl-fun-inf').textContent = state.inflation.toFixed(1).replace('.', ',') + '%';
+      document.getElementById('lbl-fun-inf').textContent = inhInfPct.toFixed(1).replace('.', ',') + '%';
+      document.getElementById('lbl-inh-proj-yrs').textContent = transferYears;
 
-      const funeralFV = baseFuneral * Math.pow(1 + r, years);
-      const grand = subtotal + funeralFV;
+      const funeralFV = baseFuneral * Math.pow(1 + rInh, funeralYears);
+      const grand = subtotalFV + funeralFV;
+      state.needs.inheritanceTransfer = subtotalFV;
+      state.needs.funeralFee = funeralFV;
       state.needs.inheritance = grand;
 
       document.getElementById('out-inh-bphtb').textContent = fmtRp(bphtb);
       document.getElementById('out-inh-admin').textContent = fmtRp(admin);
       document.getElementById('out-inh-subtotal').textContent = fmtRp(subtotal);
+      document.getElementById('out-inh-subtotal-fv').textContent = fmtRp(subtotalFV);
       document.getElementById('out-funeral-fv').textContent = fmtRp(funeralFV);
       document.getElementById('out-inheritance-total').textContent = fmtRp(grand);
 
@@ -2003,10 +2047,12 @@
       state.children.forEach((child, idx) => {
         const div = document.createElement('div');
         div.className = 'bg-base border border-borderSubtle rounded-xl p-3.5 space-y-2.5';
+        const safeName = String(child.name || `Anak ${idx + 1}`).replace(/"/g, '&quot;');
         div.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white">Anak ${idx + 1}</span>
-            ${state.children.length > 1 ? `<button type="button" onclick="removeChild(${idx})" class="no-print text-[11px] text-red-400 hover:text-red-300 font-semibold">Hapus</button>` : ''}
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${safeName}" placeholder="Nama Anak ${idx + 1}" oninput="updateChildName(${idx}, this.value)"
+              class="flex-1 max-w-[220px] bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1 text-xs font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-white/40">
+            ${state.children.length > 1 ? `<button type="button" onclick="removeChild(${idx})" class="no-print text-[11px] text-red-400 hover:text-red-300 font-semibold shrink-0">Hapus</button>` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
@@ -2034,6 +2080,10 @@
       });
       document.getElementById('btn-add-child').classList.toggle('hidden', state.children.length >= 5);
       calcEducation();
+    }
+
+    function updateChildName(idx, val) {
+      if (state.children[idx]) state.children[idx].name = val;
     }
 
     function addChild() {
@@ -2078,8 +2128,9 @@
       const ret = parseInt(document.getElementById('pen-age-retire').value, 10) || 55;
       const dur = Math.max(1, parseInt(document.getElementById('pen-duration').value, 10) || 20);
       const monthly = parseRupiahInput(document.getElementById('pen-monthly').value);
+      const penInf = Math.max(0, parseFloat(document.getElementById('pen-inflation').value) || 0);
       const yrs = Math.max(1, ret - now);
-      const r = state.inflation / 100;
+      const r = penInf / 100;
 
       const monthlyFV = monthly * Math.pow(1 + r, yrs);
       const total = monthlyFV * 12 * dur;
@@ -2127,7 +2178,8 @@
       const items = [
         { key: 'liabilities', label: 'Liabilities', val: state.needs.liabilities },
         { key: 'income', label: `Income Replacement (${state.summaryIncomeYears} Thn)`, val: state.summaryIncomeYears === 3 ? state.needs.income3 : state.needs.income5 },
-        { key: 'inheritance', label: 'Final Inheritance + Funeral Fee', val: state.needs.inheritance },
+        { key: 'inheritanceTransfer', label: 'Final Inheritance (Transfer Harta)', val: state.needs.inheritanceTransfer },
+        { key: 'funeralFee', label: 'Funeral Fee', val: state.needs.funeralFee },
         { key: 'education', label: `Education (${state.children.length} Anak)`, val: state.needs.education },
         { key: 'pension', label: 'Pension Fund', val: state.needs.pension },
         { key: 'multiplier', label: '+ Asset Multiplication (Cermin Aset)', val: state.needs.multiplier }
@@ -2610,19 +2662,23 @@
       const vehicleMo = parseRupiahInput(document.getElementById('an-vehicle-mo').value);
       const parentMo = parseRupiahInput(document.getElementById('an-parent-mo').value);
 
-      const housePrice = parseRupiahInput(document.getElementById('an-house-price').value);
+      const housePriceNow = parseRupiahInput(document.getElementById('an-house-price').value);
+      const houseYears = Math.max(0, parseInt(document.getElementById('an-house-years').value, 10) || 0);
+      const houseInf = Math.max(0, parseFloat(document.getElementById('an-house-inf').value) || 0) / 100;
+      const housePriceFV = housePriceNow * Math.pow(1 + houseInf, houseYears);
+
       const dpPct = Math.max(1, parseNum(document.getElementById('an-house-dp-pct').value)) / 100;
       const savePct = Math.max(1, parseNum(document.getElementById('an-house-save-pct').value)) / 100;
-      const dpVal = housePrice * dpPct;
-      const loan = Math.max(0, housePrice - dpVal);
+      const dpValFV = housePriceFV * dpPct;
+      const loanFV = Math.max(0, housePriceFV - dpValFV);
       const rKpr = 0.08 / 12;
       const nKpr = 180;
-      const kprMo = loan * (rKpr * Math.pow(1 + rKpr, nKpr)) / (Math.pow(1 + rKpr, nKpr) - 1);
+      const kprMoFV = loanFV * (rKpr * Math.pow(1 + rKpr, nKpr)) / (Math.pow(1 + rKpr, nKpr) - 1);
 
       const monthlyDpSave = Math.max(1, state.cySalary * savePct);
-      const dpYears = dpVal / (monthlyDpSave * 12);
+      const dpYears = dpValFV / (monthlyDpSave * 12);
 
-      const totalNeedsMo = wedMo + travelMo + vehicleMo + parentMo + kprMo;
+      const totalNeedsMo = wedMo + travelMo + vehicleMo + parentMo + kprMoFV;
       const idealSalary = totalNeedsMo / 0.6;
       const gap = Math.max(0, idealSalary - state.cySalary);
 
@@ -2631,9 +2687,10 @@
       document.getElementById('an-travel-monthly').textContent = fmtRp(travelMo) + '/bln';
       document.getElementById('an-vehicle-lbl').textContent = fmtRp(vehicleMo) + '/bln';
       document.getElementById('an-parent-lbl').textContent = fmtRp(parentMo) + '/bln';
-      document.getElementById('an-house-dp-val').textContent = fmtShortRp(dpVal);
+      document.getElementById('an-house-fv').textContent = fmtShortRp(housePriceFV);
+      document.getElementById('an-house-dp-val').textContent = fmtShortRp(dpValFV);
       document.getElementById('an-house-dp-time').textContent = dpYears.toFixed(1).replace('.', ',') + ' Thn';
-      document.getElementById('an-house-kpr').textContent = fmtRp(kprMo) + '/bln';
+      document.getElementById('an-house-kpr').textContent = fmtRp(kprMoFV) + '/bln';
 
       document.getElementById('an-out-total-needs').textContent = fmtRp(totalNeedsMo);
       document.getElementById('an-out-ideal-salary').textContent = fmtRp(idealSalary);
