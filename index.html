@@ -6,6 +6,8 @@
   <title>The Builders of Life - Life+ Calculator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1373,7 +1375,17 @@
             <div id="cy-milestone-box" class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-3.5 text-xs text-emerald-300 font-semibold"></div>
 
             <!-- Line Chart -->
-            <div class="bg-base border border-borderSubtle rounded-2xl p-4">
+            <div class="bg-base border border-borderSubtle rounded-2xl p-4 space-y-2.5">
+              <div id="cy-chart-controls" class="no-print hidden flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderSubtle/70">
+                <span class="text-[10px] text-textMuted">Cubit/scroll untuk zoom · Geser atas-bawah di dalam grafik</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="zoomCareerChart('young', 1.6)" title="Perbesar Grafik" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">Zoom +</button>
+                  <button type="button" onclick="zoomCareerChart('young', 0.625)" title="Perkecil Grafik" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">Zoom −</button>
+                  <button type="button" onclick="panCareerChartY('young', 60)" title="Geser Atas" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">↑</button>
+                  <button type="button" onclick="panCareerChartY('young', -60)" title="Geser Bawah" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">↓</button>
+                  <button type="button" onclick="resetCareerChartZoom('young')" title="Reset Tampilan" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-semibold text-amber-300 hover:border-amber-400/50">Reset</button>
+                </div>
+              </div>
               <div class="h-64 w-full">
                 <canvas id="chart-career-young"></canvas>
               </div>
@@ -1546,7 +1558,17 @@
             <div id="cs-milestone-box" class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-3.5 text-xs text-emerald-300 font-semibold"></div>
 
             <!-- Line Chart -->
-            <div class="bg-base border border-borderSubtle rounded-2xl p-4">
+            <div class="bg-base border border-borderSubtle rounded-2xl p-4 space-y-2.5">
+              <div id="cs-chart-controls" class="no-print hidden flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderSubtle/70">
+                <span class="text-[10px] text-textMuted">Cubit/scroll untuk zoom · Geser atas-bawah di dalam grafik</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="zoomCareerChart('senior', 1.6)" title="Perbesar Grafik" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">Zoom +</button>
+                  <button type="button" onclick="zoomCareerChart('senior', 0.625)" title="Perkecil Grafik" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">Zoom −</button>
+                  <button type="button" onclick="panCareerChartY('senior', 60)" title="Geser Atas" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">↑</button>
+                  <button type="button" onclick="panCareerChartY('senior', -60)" title="Geser Bawah" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-bold text-white hover:border-white/40">↓</button>
+                  <button type="button" onclick="resetCareerChartZoom('senior')" title="Reset Tampilan" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-[11px] font-semibold text-amber-300 hover:border-amber-400/50">Reset</button>
+                </div>
+              </div>
               <div class="h-64 w-full">
                 <canvas id="chart-career-senior"></canvas>
               </div>
@@ -1680,6 +1702,28 @@
 
     let chartYoung = null;
     let chartSenior = null;
+
+    // ---------- ZOOM & PAN CONTROLS FOR AGENCY BUILDER CHARTS ----------
+    function zoomCareerChart(phase, factor) {
+      const chart = phase === 'young' ? chartYoung : chartSenior;
+      if (chart && typeof chart.zoom === 'function') {
+        try { chart.zoom({ x: 1, y: factor }); } catch (_) {}
+      }
+    }
+
+    function panCareerChartY(phase, deltaY) {
+      const chart = phase === 'young' ? chartYoung : chartSenior;
+      if (chart && typeof chart.pan === 'function') {
+        try { chart.pan({ x: 0, y: deltaY }, undefined, 'default'); } catch (_) {}
+      }
+    }
+
+    function resetCareerChartZoom(phase) {
+      const chart = phase === 'young' ? chartYoung : chartSenior;
+      if (chart && typeof chart.resetZoom === 'function') {
+        try { chart.resetZoom(); } catch (_) {}
+      }
+    }
 
     // ---------- FORMATTERS ----------
     function parseNum(val) {
@@ -2759,8 +2803,14 @@
 
       document.getElementById('cy-formula-body').innerHTML = buildFormulaHtml(state.youngPath);
 
+      const isAgencyYoung = state.youngPath === 'agency';
+      const cyCtrlBar = document.getElementById('cy-chart-controls');
+      if (cyCtrlBar) cyCtrlBar.classList.toggle('hidden', !isAgencyYoung);
+
       const ctx = document.getElementById('chart-career-young');
       if (ctx) {
+        ctx.style.touchAction = isAgencyYoung ? 'none' : 'auto';
+        ctx.style.cursor = isAgencyYoung ? 'grab' : 'default';
         if (chartYoung) chartYoung.destroy();
         chartYoung = new Chart(ctx, {
           type: 'line',
@@ -2777,7 +2827,19 @@
             maintainAspectRatio: false,
             plugins: {
               legend: { labels: { color: '#E4E4E7', font: { size: 11 } } },
-              tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtRp(c.parsed.y)}` } }
+              tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtRp(c.parsed.y)}` } },
+              zoom: isAgencyYoung ? {
+                limits: { y: { min: 0 } },
+                pan: { enabled: true, mode: 'xy', threshold: 4 },
+                zoom: {
+                  wheel: { enabled: true },
+                  pinch: { enabled: true },
+                  mode: 'y'
+                }
+              } : {
+                pan: { enabled: false },
+                zoom: { wheel: { enabled: false }, pinch: { enabled: false } }
+              }
             },
             scales: {
               x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F23' } },
@@ -2863,8 +2925,14 @@
 
       document.getElementById('cs-formula-body').innerHTML = buildFormulaHtml(state.seniorPath);
 
+      const isAgencySenior = state.seniorPath === 'agency';
+      const csCtrlBar = document.getElementById('cs-chart-controls');
+      if (csCtrlBar) csCtrlBar.classList.toggle('hidden', !isAgencySenior);
+
       const ctx = document.getElementById('chart-career-senior');
       if (ctx) {
+        ctx.style.touchAction = isAgencySenior ? 'none' : 'auto';
+        ctx.style.cursor = isAgencySenior ? 'grab' : 'default';
         if (chartSenior) chartSenior.destroy();
         chartSenior = new Chart(ctx, {
           type: 'line',
@@ -2880,7 +2948,19 @@
             maintainAspectRatio: false,
             plugins: {
               legend: { labels: { color: '#E4E4E7', font: { size: 11 } } },
-              tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtRp(c.parsed.y)}` } }
+              tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtRp(c.parsed.y)}` } },
+              zoom: isAgencySenior ? {
+                limits: { y: { min: 0 } },
+                pan: { enabled: true, mode: 'xy', threshold: 4 },
+                zoom: {
+                  wheel: { enabled: true },
+                  pinch: { enabled: true },
+                  mode: 'y'
+                }
+              } : {
+                pan: { enabled: false },
+                zoom: { wheel: { enabled: false }, pinch: { enabled: false } }
+              }
             },
             scales: {
               x: { ticks: { color: '#A1A1AA', font: { size: 10 } }, grid: { color: '#1F1F23' } },
