@@ -487,6 +487,7 @@
         <button id="dnav-tab2" onclick="switchProteksiTab(2)" class="px-4 py-2 rounded-xl text-xs font-bold text-textMuted hover:text-white bg-surface border border-borderSubtle transition-all">2. Simulasi Instrumen</button>
         <button id="dnav-tab3" onclick="switchProteksiTab(3)" class="px-4 py-2 rounded-xl text-xs font-bold text-textMuted hover:text-white bg-surface border border-borderSubtle transition-all">3. Uji Risiko (Risk Gap)</button>
         <button id="dnav-tab4" onclick="switchProteksiTab(4)" class="px-4 py-2 rounded-xl text-xs font-bold text-textMuted hover:text-white bg-surface border border-borderSubtle transition-all">4. Roadmap &amp; Alokasi</button>
+        <button id="dnav-tab5" onclick="switchProteksiTab(5)" class="px-4 py-2 rounded-xl text-xs font-bold text-textMuted hover:text-white bg-surface border border-borderSubtle transition-all">5. Solusi Proteksi</button>
       </div>
     </div>
   </header>
@@ -1323,6 +1324,270 @@
           </div>
         </div>
       </div>
+      <!-- ==================== TAB 5: SOLUSI PROTEKSI ==================== -->
+      <div id="proteksi-tab-5" class="hidden space-y-5">
+        <!-- Sub-tab Switcher -->
+        <div class="no-print grid grid-cols-2 bg-surface p-1 rounded-2xl border border-borderSubtle gap-1">
+          <button id="sol-tab-ci" onclick="switchSolusiSubTab('ci')" class="py-2.5 rounded-xl text-xs font-bold bg-textPrimary text-[#0A0A0A] transition-all">
+            1. Proteksi Income (Sakit Kritis)
+          </button>
+          <button id="sol-tab-life" onclick="switchSolusiSubTab('life')" class="py-2.5 rounded-xl text-xs font-bold text-textMuted hover:text-white transition-all">
+            2. Proteksi Jiwa (Utang &amp; Waris)
+          </button>
+        </div>
+
+        <!-- ========== SUB-TAB 1: PROTEKSI INCOME (CI SYARIAH) ========== -->
+        <div id="sol-panel-ci" class="space-y-4">
+          <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/40 text-[10px] font-bold text-red-300 uppercase tracking-wider mb-1">
+                  Solusi Proteksi Income
+                </div>
+                <h2 class="text-[16px] font-bold text-amber-400">Estimasi Proteksi Sakit Kritis (Syariah)</h2>
+                <p class="text-xs text-textMuted mt-0.5">Usia otomatis mengikuti header klien. Gunakan tombol sinkronisasi untuk menarik target UP Sakit Kritis dari Tab 4.</p>
+              </div>
+              <button type="button" onclick="syncUpFromTab4('ci')" class="no-print px-3 py-2 rounded-xl bg-surface2 hover:bg-white hover:text-[#0A0A0A] border border-borderSubtle text-[11px] font-bold text-white transition-all">
+                ↻ Tarik UP Tab 4
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Form Input CI -->
+              <div class="no-print lg:col-span-5 bg-base border border-borderSubtle rounded-xl p-4 space-y-3">
+                <div>
+                  <label class="block text-[11px] text-textMuted mb-1">Santunan Asuransi / UP (Rp 100 jt – 8 M)</label>
+                  <input id="ci-up" type="text" value="1.000.000.000" oninput="formatInputCurrency(this); calcCI();"
+                    class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2 text-sm font-extrabold text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Jenis Kelamin</label>
+                    <select id="ci-gender" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="L">Laki-Laki</option>
+                      <option value="P">Perempuan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Status Merokok</label>
+                    <select id="ci-smoker" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="NS">Bukan Perokok</option>
+                      <option value="S">Perokok</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Plan</label>
+                    <select id="ci-plan" onchange="calcCI(); renderCIList();" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="Max" selected>Plan Max</option>
+                      <option value="Lite">Plan Lite</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Masa Perlindungan</label>
+                    <select id="ci-term" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="20" selected>20 Tahun</option>
+                      <option value="30">30 Tahun</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Masa Bayar</label>
+                    <select id="ci-payterm" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="5">5 Tahun</option>
+                      <option value="10">10 Tahun</option>
+                      <option value="15" selected>15 Tahun</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Frekuensi</label>
+                    <select id="ci-freq" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="monthly" selected>Bulanan</option>
+                      <option value="quarterly">Kuartalan</option>
+                      <option value="semiannual">Semesteran</option>
+                      <option value="annual">Tahunan</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-1 border-t border-borderSubtle">
+                  <div>
+                    <label class="block text-[10px] text-textMuted mb-1">Early CI</label>
+                    <select id="ci-early" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+                      <option value="0">Tidak</option>
+                      <option value="25">25%</option>
+                      <option value="50" selected>50%</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-textMuted mb-1">Return Cash</label>
+                    <select id="ci-cash" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+                      <option value="1" selected>Ya</option>
+                      <option value="0">Tidak</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-textMuted mb-1">Booster 150%</label>
+                    <select id="ci-booster" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+                      <option value="1" selected>Ya</option>
+                      <option value="0">Tidak</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="pt-1 border-t border-borderSubtle space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[11px] text-textMuted font-semibold">Tambahan Payor Syariah</label>
+                    <select id="ci-payor-on" onchange="calcCI()" class="bg-surface2 border border-borderSubtle rounded-lg px-2.5 py-1 text-xs font-bold text-white">
+                      <option value="0" selected>Tidak</option>
+                      <option value="1">Ya</option>
+                    </select>
+                  </div>
+                  <div id="ci-payor-box" class="hidden grid grid-cols-3 gap-2 bg-surface p-2.5 rounded-lg border border-borderSubtle">
+                    <div>
+                      <label class="block text-[10px] text-textMuted mb-0.5">Usia</label>
+                      <input id="ci-payor-age" type="number" min="18" max="70" value="40" oninput="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-md px-2 py-1 text-xs font-bold text-white">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-textMuted mb-0.5">Gender</label>
+                      <select id="ci-payor-gender" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-md px-1.5 py-1 text-xs font-bold text-white">
+                        <option value="L">L</option><option value="P">P</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-textMuted mb-0.5">Rokok</label>
+                      <select id="ci-payor-smoker" onchange="calcCI()" class="w-full bg-surface2 border border-borderSubtle rounded-md px-1.5 py-1 text-xs font-bold text-white">
+                        <option value="NS">Tidak</option><option value="S">Ya</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div id="ci-alert" class="hidden bg-red-500/10 border border-red-500/40 rounded-lg p-2.5 text-[11px] text-red-300"></div>
+              </div>
+
+              <!-- Output Hasil CI -->
+              <div class="lg:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="bg-base border border-emerald-500/40 rounded-xl p-4">
+                    <div id="ci-out-freq-lbl" class="text-[11px] text-emerald-300 uppercase tracking-wider font-semibold">Estimasi Kontribusi Bulanan (inc. Materai)</div>
+                    <div id="ci-out-periodic" class="text-2xl font-extrabold text-white mt-1">Rp 0</div>
+                  </div>
+                  <div class="bg-base border border-borderSubtle rounded-xl p-4">
+                    <div class="text-[11px] text-textMuted uppercase tracking-wider">Total Kontribusi Selama Masa Bayar</div>
+                    <div id="ci-out-total" class="text-xl font-extrabold text-amber-400 mt-1">Rp 0</div>
+                  </div>
+                </div>
+
+                <div class="bg-base border border-borderSubtle rounded-xl overflow-hidden">
+                  <table class="w-full text-xs">
+                    <thead class="bg-surface2 text-textMuted">
+                      <tr><th class="text-left px-3.5 py-2.5 font-semibold">Ringkasan Manfaat &amp; Kontribusi</th><th class="text-right px-3.5 py-2.5 font-semibold">Nilai</th></tr>
+                    </thead>
+                    <tbody id="ci-out-rows" class="divide-y divide-borderSubtle"></tbody>
+                  </table>
+                </div>
+
+                <p class="text-[10px] text-textMuted leading-relaxed">
+                  *Disclaimer: Simulasi ini bersifat PERKIRAAN untuk edukasi perencanaan keuangan dan tidak dijamin sama dengan ilustrasi resmi perusahaan asuransi.
+                </p>
+              </div>
+            </div>
+
+            <!-- Accordion Daftar Kondisi Kritis -->
+            <div class="no-print bg-base border border-borderSubtle rounded-xl overflow-hidden">
+              <button type="button" onclick="toggleAccordion('ci-cond-accordion')" class="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-white hover:bg-surface2/60 transition-all">
+                <span>Lihat Daftar Kondisi Kritis Dilindungi (<span id="ci-cond-count">0</span> Kondisi)</span>
+                <span class="text-textMuted">▼</span>
+              </button>
+              <div id="ci-cond-accordion" class="hidden p-4 border-t border-borderSubtle space-y-3">
+                <input id="ci-cond-search" type="search" placeholder="Cari nama penyakit / kondisi kritis..." oninput="renderCIList()"
+                  class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500">
+                <div id="ci-cond-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-64 overflow-y-auto text-[11px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SUB-TAB 2: PROTEKSI JIWA (LEGACY MAX) ========== -->
+        <div id="sol-panel-life" class="hidden space-y-4">
+          <div class="card-print bg-surface border border-borderSubtle rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-1">
+                  Solusi Proteksi Jiwa &amp; Waris
+                </div>
+                <h2 class="text-[16px] font-bold text-amber-400">Estimasi Proteksi Jiwa &amp; Likuiditas Waris (Syariah)</h2>
+                <p class="text-xs text-textMuted mt-0.5">Minimal Santunan Rp 200.000.000. Potongan kontribusi otomatis: 15% (≥500 jt), 30% (≥1 M), 45% (≥5 M).</p>
+              </div>
+              <button type="button" onclick="syncUpFromTab4('life')" class="no-print px-3 py-2 rounded-xl bg-surface2 hover:bg-white hover:text-[#0A0A0A] border border-borderSubtle text-[11px] font-bold text-white transition-all">
+                ↻ Tarik UP Tab 4
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Form Input Jiwa -->
+              <div class="no-print lg:col-span-5 bg-base border border-borderSubtle rounded-xl p-4 space-y-3">
+                <div>
+                  <label class="block text-[11px] text-textMuted mb-1">Uang Santunan Asuransi (Min Rp 200 jt)</label>
+                  <input id="lm-up" type="text" value="1.000.000.000" oninput="formatInputCurrency(this); calcLegacy();"
+                    class="w-full bg-surface2 border border-borderSubtle rounded-xl px-3 py-2 text-sm font-extrabold text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Jenis Kelamin</label>
+                    <select id="lm-gender" onchange="calcLegacy()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="Laki-Laki">Laki-Laki</option>
+                      <option value="Perempuan">Perempuan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-textMuted mb-1">Masa Bayar</label>
+                    <select id="lm-term" onchange="calcLegacy()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                      <option value="5">5 Tahun</option>
+                      <option value="10">10 Tahun</option>
+                      <option value="15" selected>15 Tahun</option>
+                      <option value="SP">Sekaligus</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-textMuted mb-1">Frekuensi Pembayaran</label>
+                  <select id="lm-freq" onchange="calcLegacy()" class="w-full bg-surface2 border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                    <option value="Bulanan" selected>Bulanan</option>
+                    <option value="Kuartalan">Kuartalan</option>
+                    <option value="Semesteran">Semesteran</option>
+                    <option value="Tahunan">Tahunan</option>
+                  </select>
+                </div>
+                <div id="lm-alert" class="hidden bg-red-500/10 border border-red-500/40 rounded-lg p-2.5 text-[11px] text-red-300"></div>
+              </div>
+
+              <!-- Output Hasil Jiwa -->
+              <div class="lg:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="bg-base border border-emerald-500/40 rounded-xl p-4">
+                    <div id="lm-out-freq-lbl" class="text-[11px] text-emerald-300 uppercase tracking-wider font-semibold">Kontribusi Setelah Potongan · Bulanan</div>
+                    <div id="lm-out-net" class="text-2xl font-extrabold text-white mt-1">Rp 0</div>
+                  </div>
+                  <div class="bg-base border border-borderSubtle rounded-xl p-4">
+                    <div class="text-[11px] text-textMuted uppercase tracking-wider">Total Kontribusi Bersih</div>
+                    <div id="lm-out-total" class="text-xl font-extrabold text-amber-400 mt-1">Rp 0</div>
+                  </div>
+                </div>
+
+                <div class="bg-base border border-borderSubtle rounded-xl overflow-hidden">
+                  <table class="w-full text-xs">
+                    <thead class="bg-surface2 text-textMuted">
+                      <tr><th class="text-left px-3.5 py-2.5 font-semibold">Rincian Manfaat Proteksi Jiwa</th><th class="text-right px-3.5 py-2.5 font-semibold">Nilai</th></tr>
+                    </thead>
+                    <tbody id="lm-out-rows" class="divide-y divide-borderSubtle"></tbody>
+                  </table>
+                </div>
+
+                <p class="text-[10px] text-textMuted leading-relaxed">
+                  *Disclaimer: Simulasi ini bersifat PERKIRAAN. Syarat Manfaat Hidup 100% mengikuti ketentuan polis elektronik, autodebet, korespondensi email, dan ketepatan pembayaran kontribusi.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ========================================================== -->
@@ -1866,11 +2131,12 @@
 
   <!-- ==================== MOBILE BOTTOM NAV (PROTEKSI ONLY) ==================== -->
   <nav id="proteksi-bottom-nav" class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0A0A0A]/95 backdrop-blur-md border-t border-borderSubtle px-3 py-2">
-    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
       <button id="mnav-tab1" onclick="switchProteksiTab(1)" class="py-2 rounded-xl text-[10px] font-bold bg-textPrimary text-[#0A0A0A] transition-all">1. Kebutuhan</button>
       <button id="mnav-tab2" onclick="switchProteksiTab(2)" class="py-2 rounded-xl text-[10px] font-bold text-textMuted bg-surface border border-borderSubtle transition-all">2. Instrumen</button>
       <button id="mnav-tab3" onclick="switchProteksiTab(3)" class="py-2 rounded-xl text-[10px] font-bold text-textMuted bg-surface border border-borderSubtle transition-all">3. Risiko</button>
       <button id="mnav-tab4" onclick="switchProteksiTab(4)" class="py-2 rounded-xl text-[10px] font-bold text-textMuted bg-surface border border-borderSubtle transition-all">4. Roadmap</button>
+      <button id="mnav-tab5" onclick="switchProteksiTab(5)" class="py-2 rounded-xl text-[10px] font-bold text-textMuted bg-surface border border-borderSubtle transition-all">5. Solusi</button>
     </div>
   </nav>
 
@@ -2078,6 +2344,7 @@
       calcRetirement();
       calcCareerYoung();
       calcCareerSenior();
+      renderTab5();
     }
 
     function syncAgeFromSub(val) {
@@ -2117,7 +2384,7 @@
 
     function switchProteksiTab(tabNum) {
       state.proteksiTab = tabNum;
-      [1, 2, 3, 4].forEach(n => {
+      [1, 2, 3, 4, 5].forEach(n => {
         document.getElementById(`proteksi-tab-${n}`).classList.toggle('hidden', n !== tabNum);
         const dBtn = document.getElementById(`dnav-tab${n}`);
         const mBtn = document.getElementById(`mnav-tab${n}`);
@@ -2135,6 +2402,7 @@
       if (tabNum === 2) renderTab2();
       if (tabNum === 3) calcRiskSim();
       if (tabNum === 4) renderTab4();
+      if (tabNum === 5) renderTab5();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4027,7 +4295,265 @@
       calcCareerYoung();
       calcCareerSenior();
       initSupabaseAuth();
+      renderTab5();
     });
+    // ==================== TAB 5: SOLUSI PROTEKSI ENGINE ====================
+    // 1. Copy-paste isi objek DB={...} dari file Allisya CI Hasanah ke sini:
+    const CI_DB = /* PASTE_OBJ_DB_CI_DISINI */ { rates: {}, payor: {} };
+    // 2. Copy-paste isi objek CONDITIONS={...} dari file Allisya CI Hasanah ke sini:
+    const CI_CONDITIONS = /* PASTE_OBJ_CONDITIONS_CI_DISINI */ { Lite: { early: [], advanced: [] }, Max: { early: [], advanced: [] } };
+    // 3. Copy-paste isi objek RATES={...} dari file Legacy Max ke sini:
+    const LEGACY_RATES = /* PASTE_OBJ_RATES_LEGACY_DISINI */ {};
+
+    // Auto-koreksi anomali typo 10x lipat & outlier pada tabel tarif mentah
+    function autoFixRates() {
+      // Fix CI_DB (hc & hb normalnya berada di rentang 0.8 - 2.0)
+      Object.values(CI_DB.rates || {}).forEach(tbl => {
+        ['hc', 'hb'].forEach(field => {
+          const map = tbl[field];
+          if (!map) return;
+          Object.keys(map).forEach(age => {
+            const v = map[age];
+            if (v > 5) map[age] = Number((v / 10).toFixed(4));        // Fix typo 14.5 -> 1.45
+            else if (v > 0 && v < 0.3) map[age] = Number((v * 10).toFixed(4)); // Fix typo 0.145 -> 1.45
+            else if (field === 'hb' && v > 2.2) map[age] = Number((v / 2).toFixed(4)); // Fix typo 2.84 -> 1.42
+          });
+        });
+      });
+      // Fix Legacy Max Perempuan usia 47 (interpolasi wajar antara usia 46 & 48)
+      if (LEGACY_RATES['Perempuan|47'] && LEGACY_RATES['Perempuan|46'] && LEGACY_RATES['Perempuan|48']) {
+        const p46 = LEGACY_RATES['Perempuan|46'];
+        const p48 = LEGACY_RATES['Perempuan|48'];
+        if (LEGACY_RATES['Perempuan|47'][1] > p48[1]) {
+          LEGACY_RATES['Perempuan|47'][1] = Number(((p46[1] + p48[1]) / 2).toFixed(8));
+        }
+        if (LEGACY_RATES['Perempuan|47'][2] > p48[2]) {
+          LEGACY_RATES['Perempuan|47'][2] = Number(((p46[2] + p48[2]) / 2).toFixed(8));
+        }
+      }
+    }
+
+    function switchSolusiSubTab(sub) {
+      document.getElementById('sol-panel-ci').classList.toggle('hidden', sub !== 'ci');
+      document.getElementById('sol-panel-life').classList.toggle('hidden', sub !== 'life');
+      document.getElementById('sol-tab-ci').className = sub === 'ci'
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-textPrimary text-[#0A0A0A] transition-all'
+        : 'py-2.5 rounded-xl text-xs font-bold text-textMuted hover:text-white transition-all';
+      document.getElementById('sol-tab-life').className = sub === 'life'
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-textPrimary text-[#0A0A0A] transition-all'
+        : 'py-2.5 rounded-xl text-xs font-bold text-textMuted hover:text-white transition-all';
+      if (sub === 'ci') calcCI();
+      else calcLegacy();
+    }
+
+    function syncUpFromTab4(type) {
+      if (type === 'ci') {
+        const ciNeed = state.summaryIncomeYears === 3 ? state.needs.income3 : state.needs.income5;
+        const clamped = Math.max(100000000, Math.min(8000000000, Math.round(ciNeed / 10000000) * 10000000));
+        document.getElementById('ci-up').value = clamped.toLocaleString('id-ID');
+        calcCI();
+      } else {
+        const debt = state.needs.debt || 0;
+        const estate = (state.needs.estateTransfer || 0) + (state.needs.funeralFee || 0);
+        const lev = state.summaryChecked.leverage ? (state.needs.leverage || 0) : 0;
+        const lifeNeed = Math.max(200000000, Math.round((debt + estate + lev) / 10000000) * 10000000);
+        document.getElementById('lm-up').value = lifeNeed.toLocaleString('id-ID');
+        calcLegacy();
+      }
+    }
+
+    const r1000 = n => Math.round((n || 0) / 1000) * 1000;
+
+    function calcCI() {
+      const age = parseInt((document.getElementById('input-participant-age') || {}).value, 10) || 30;
+      const up = parseRupiahInput((document.getElementById('ci-up') || {}).value);
+      const gender = document.getElementById('ci-gender').value;
+      const smoker = document.getElementById('ci-smoker').value;
+      const plan = document.getElementById('ci-plan').value;
+      const term = document.getElementById('ci-term').value;
+      const pt = document.getElementById('ci-payterm').value;
+      const freq = document.getElementById('ci-freq').value;
+      const earlyVal = parseInt(document.getElementById('ci-early').value, 10);
+      const cashOn = document.getElementById('ci-cash').value === '1';
+      const boostOn = document.getElementById('ci-booster').value === '1';
+      const payorOn = document.getElementById('ci-payor-on').value === '1';
+
+      document.getElementById('ci-payor-box').classList.toggle('hidden', !payorOn);
+      const alertEl = document.getElementById('ci-alert');
+
+      const key = gender + smoker + (plan === 'Lite' ? 'L' : 'M') + term + pt;
+      const row = (CI_DB.rates || {})[key];
+      const err = [];
+      if (age < 1 || age > 60) err.push('Usia masuk maksimal 60 tahun.');
+      if (up < 1e8 || up > 8e9) err.push('UP harus antara Rp 100 jt – Rp 8 M.');
+      if (!row || row.base[String(age)] == null) err.push('Kombinasi usia & masa bayar tidak tersedia.');
+      if (age > 55 && boostOn) err.push('Booster 150% maksimal usia 55 tahun.');
+      if (age > 55 && +pt > 5) err.push('Usia >55 thn hanya tersedia masa bayar 5 tahun.');
+      else if (age > 50 && +pt > 10) err.push('Usia >50 thn maksimal masa bayar 10 tahun.');
+
+      if (err.length) {
+        alertEl.textContent = err.join(' ');
+        alertEl.classList.remove('hidden');
+        document.getElementById('ci-out-periodic').textContent = '—';
+        document.getElementById('ci-out-total').textContent = '—';
+        document.getElementById('ci-out-rows').innerHTML = '';
+        return;
+      }
+
+      const periodConv = (ann, f) => {
+        const m = r1000(ann / 10);
+        return f === 'monthly' ? m : f === 'quarterly' ? r1000(m * 2.7) : f === 'semiannual' ? r1000(m * 5.2) : r1000(ann);
+      };
+
+      const basicRaw = row.base[String(age)] * (up / 1e9);
+      const hc = row.hc[String(age)] || 1;
+      const hb = row.hb[String(age)] || 1;
+      const basicAnnual = r1000(basicRaw * (cashOn ? hc : 1));
+      if (periodConv(basicAnnual, 'monthly') < 300000) {
+        alertEl.textContent = 'Kontribusi dasar bulanan minimal Rp 300.000. Naikkan UP atau ubah plan.';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+
+      const enhancedAnnual = boostOn ? r1000((cashOn ? basicAnnual : basicRaw) * hb) : (cashOn ? basicAnnual : basicRaw);
+      const earlyRate = earlyVal === 25 ? 0.17 : earlyVal === 50 ? 0.34 : 0;
+      const earlyAnnual = enhancedAnnual * earlyRate;
+      const optionAnnual = enhancedAnnual + earlyAnnual - basicAnnual;
+
+      let payorAnnual = 0;
+      if (payorOn) {
+        const pa = parseInt(document.getElementById('ci-payor-age').value, 10) || 40;
+        const ph = document.getElementById('ci-payor-gender').value + document.getElementById('ci-payor-smoker').value + pt + ' Tahun';
+        const pr = ((CI_DB.payor || {})[ph] || {})[String(pa)];
+        if (pr == null) {
+          alertEl.textContent = 'Tarif Payor tidak tersedia untuk usia pembayar tersebut.';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+        payorAnnual = pr * (enhancedAnnual + earlyAnnual);
+      }
+
+      alertEl.classList.add('hidden');
+      const fLabel = { monthly: 'Bulanan', quarterly: 'Kuartalan', semiannual: 'Semesteran', annual: 'Tahunan' }[freq];
+      const fCount = { monthly: 12, quarterly: 4, semiannual: 2, annual: 1 }[freq];
+
+      const basicP = periodConv(basicAnnual, freq);
+      const optionP = periodConv(optionAnnual, freq);
+      const payorP = periodConv(payorAnnual, freq);
+      const net = basicP + optionP + payorP;
+      const stamp = net > 5000000 ? 20000 : 10000;
+      const periodic = r1000(net + stamp);
+      const total = r1000(net * fCount * +pt);
+      const cashTotal = cashOn ? r1000((basicP + optionP) * fCount * +pt) : 0;
+      const before60 = up * (boostOn ? 1.5 : 1);
+      const ep = earlyVal / 100;
+      const earlyBefore = ep ? (up > 3e9 ? 1.5e9 : before60 * ep) : 0;
+      const earlyAfter = ep ? (up > 3e9 ? 1.5e9 : up * ep) : 0;
+
+      document.getElementById('ci-out-freq-lbl').textContent = `Estimasi Kontribusi ${fLabel} (inc. Materai)`;
+      document.getElementById('ci-out-periodic').textContent = fmtRp(periodic);
+      document.getElementById('ci-out-total').textContent = fmtRp(total);
+
+      const rows = [
+        ['Kontribusi Dasar ' + fLabel, fmtRp(basicP)],
+        ['Kontribusi Manfaat Pilihan ' + fLabel, fmtRp(optionP + payorP)],
+        ['Biaya Materai', fmtRp(stamp)],
+        ['Santunan CI / Meninggal (< Usia 60)', fmtRp(before60)],
+        ['Santunan CI / Meninggal (≥ Usia 60)', fmtRp(up)],
+        ['Manfaat Meninggal Kecelakaan', fmtRp(50000000)],
+        ['Early CI (< Usia 60)', ep ? fmtRp(earlyBefore) : 'Tidak Dipilih'],
+        ['Early CI (≥ Usia 60)', ep ? fmtRp(earlyAfter) : 'Tidak Dipilih'],
+        ['Return Cash Akhir Kontrak', cashOn ? fmtRp(cashTotal) : 'Tidak Dipilih']
+      ];
+      document.getElementById('ci-out-rows').innerHTML = rows.map(r =>
+        `<tr><td class="px-3.5 py-2 text-textMuted">${r[0]}</td><td class="px-3.5 py-2 text-right font-bold text-white">${r[1]}</td></tr>`
+      ).join('');
+    }
+
+    function renderCIList() {
+      const plan = (document.getElementById('ci-plan') || {}).value || 'Max';
+      const d = CI_CONDITIONS[plan] || { early: [], advanced: [] };
+      const all = d.early.map(x => ({ t: x, c: 'Early' })).concat(d.advanced.map(x => ({ t: x, c: 'Advanced' })));
+      const q = ((document.getElementById('ci-cond-search') || {}).value || '').trim().toLowerCase();
+      const filtered = all.filter(x => x.t.toLowerCase().includes(q));
+      const cntEl = document.getElementById('ci-cond-count');
+      if (cntEl) cntEl.textContent = all.length;
+      const grid = document.getElementById('ci-cond-grid');
+      if (!grid) return;
+      grid.innerHTML = filtered.map(x =>
+        `<div class="bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <span class="text-white truncate">${x.t}</span>
+          <span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded ${x.c === 'Early' ? 'bg-amber-500/15 text-amber-300' : 'bg-red-500/15 text-red-300'}">${x.c}</span>
+        </div>`
+      ).join('');
+    }
+
+    function calcLegacy() {
+      const age = parseInt((document.getElementById('input-participant-age') || {}).value, 10) || 30;
+      const up = parseRupiahInput((document.getElementById('lm-up') || {}).value);
+      const g = document.getElementById('lm-gender').value;
+      const term = document.getElementById('lm-term').value;
+      const f = document.getElementById('lm-freq').value;
+      const freqEl = document.getElementById('lm-freq');
+      freqEl.disabled = (term === 'SP');
+
+      const termIdx = { '5': 0, '10': 1, '15': 2, 'SP': 3 }[term];
+      const rate = (LEGACY_RATES[`${g}|${age}`] || [])[termIdx];
+      const alertEl = document.getElementById('lm-alert');
+
+      let err = '';
+      if (up < 200000000) err = 'Minimal Uang Santunan Asuransi adalah Rp 200.000.000.';
+      else if (!rate || rate <= 0) err = 'Kombinasi usia dan masa bayar tidak tersedia pada tabel kontribusi.';
+
+      if (err) {
+        alertEl.textContent = err;
+        alertEl.classList.remove('hidden');
+        document.getElementById('lm-out-net').textContent = '—';
+        document.getElementById('lm-out-total').textContent = '—';
+        document.getElementById('lm-out-rows').innerHTML = '';
+        return;
+      }
+
+      alertEl.classList.add('hidden');
+      const discount = up >= 5000000000 ? 0.45 : up >= 1000000000 ? 0.30 : up >= 500000000 ? 0.15 : 0;
+      const factor = term === 'SP' ? 1 : { Bulanan: 0.1, Kuartalan: 0.27, Semesteran: 0.52, Tahunan: 1 }[f];
+      const gross = r1000(rate * up * factor);
+      const net = r1000(gross * (1 - discount));
+      const payments = term === 'SP' ? 1 : { Bulanan: 12, Kuartalan: 4, Semesteran: 2, Tahunan: 1 }[f];
+      const years = term === 'SP' ? 1 : +term;
+      const total = net * payments * years;
+
+      const livingAge = age + (age < 61 ? 25 : 15);
+      const livingPctNot = age < 50 ? 0.5 : age > 60 ? 0.1 : 0.4;
+      const livingPctFul = livingPctNot * 2;
+      const boosterCount = age > 55 ? 4 : 5;
+      const maxBooster = up * boosterCount * 0.1;
+
+      document.getElementById('lm-out-freq-lbl').textContent = `Kontribusi Setelah Potongan · ${term === 'SP' ? 'Sekaligus' : f}`;
+      document.getElementById('lm-out-net').textContent = fmtRp(net);
+      document.getElementById('lm-out-total').textContent = fmtRp(total);
+
+      const rows = [
+        ['Kontribusi Sebelum Potongan', fmtRp(gross)],
+        ['Potongan Kontribusi (Diskon UP)', `${Math.round(discount * 100)}%`],
+        [`Manfaat Hidup Usia ${livingAge} Thn (Syarat Terpenuhi ${Math.round(livingPctFul * 100)}%)`, fmtRp(total * livingPctFul)],
+        [`Manfaat Hidup Usia ${livingAge} Thn (Syarat Tdk Terpenuhi ${Math.round(livingPctNot * 100)}%)`, fmtRp(total * livingPctNot)],
+        ['Santunan Asuransi Dasar', fmtRp(up)],
+        [`Total Maksimal Booster Santunan (${boosterCount}x @10%)`, fmtRp(maxBooster)],
+        ['Maksimal Santunan Akhir (Dasar + Booster)', fmtRp(up + maxBooster)]
+      ];
+      document.getElementById('lm-out-rows').innerHTML = rows.map(r =>
+        `<tr><td class="px-3.5 py-2 text-textMuted">${r[0]}</td><td class="px-3.5 py-2 text-right font-bold text-white">${r[1]}</td></tr>`
+      ).join('');
+    }
+
+    let _ratesFixed = false;
+    function renderTab5() {
+      if (!_ratesFixed) { autoFixRates(); _ratesFixed = true; }
+      calcCI();
+      renderCIList();
+      calcLegacy();
+    }
   </script>
 </body>
 </html>
