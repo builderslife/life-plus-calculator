@@ -4059,10 +4059,10 @@
         showAuthError('Login gagal: ' + (error.message || 'Periksa kembali email & password Anda.'));
         return;
       }
-      await verifySessionAccess(data.session);
       const mySessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
       localStorage.setItem('TB_SESSION_ID', mySessionId);
       await supabaseClient.rpc('set_active_session', { p_session_id: mySessionId });
+      await verifySessionAccess(data.session);
     }
 
     async function handleSupabaseRegister(e) {
