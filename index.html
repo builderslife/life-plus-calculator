@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./rates-data.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -4298,13 +4299,6 @@
       renderTab5();
     });
     // ==================== TAB 5: SOLUSI PROTEKSI ENGINE ====================
-    // 1. Copy-paste isi objek DB={...} dari file Allisya CI Hasanah ke sini:
-    const CI_DB = /* PASTE_OBJ_DB_CI_DISINI */ { rates: {}, payor: {} };
-    // 2. Copy-paste isi objek CONDITIONS={...} dari file Allisya CI Hasanah ke sini:
-    const CI_CONDITIONS = /* PASTE_OBJ_CONDITIONS_CI_DISINI */ { Lite: { early: [], advanced: [] }, Max: { early: [], advanced: [] } };
-    // 3. Copy-paste isi objek RATES={...} dari file Legacy Max ke sini:
-    const LEGACY_RATES = /* PASTE_OBJ_RATES_LEGACY_DISINI */ {};
-
     // Auto-koreksi anomali typo 10x lipat & outlier pada tabel tarif mentah
     function autoFixRates() {
       // Fix CI_DB (hc & hb normalnya berada di rentang 0.8 - 2.0)
