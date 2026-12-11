@@ -3938,6 +3938,33 @@
       document.getElementById('auth-gate').classList.add('hidden');
       const btnOut = document.getElementById('btn-logout');
       if (btnOut) btnOut.classList.toggle('hidden', !showLogout);
+      if (showLogout) startSessionWatcher();
+    }
+
+    function startSessionWatcher() {
+      if (window._sessionWatcher) clearInterval(window._sessionWatcher);
+      const checkNow = async () => {
+        if (!supabaseClient) return;
+        const sid = localStorage.getItem('TB_SESSION_ID') || '';
+        try {
+          const { data: isValid, error } = await supabaseClient.rpc('check_active_session', { p_session_id: sid });
+          if (!error && isValid === false) {
+            await handleSupabaseLogout();
+            showAuthError('Sesi berakhir: Akun Anda baru saja login di perangkat lain.');
+          }
+        } catch (_) {}
+      };
+
+      setTimeout(checkNow, 3000);
+      window._sessionWatcher = setInterval(checkNow, 15000);
+
+      if (!window._sessionVisBound) {
+        window._sessionVisBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkNow();
+        });
+      }
+    }
     }
 
     function lockApp(view = 'login') {
@@ -4218,6 +4245,8 @@
     }
 
     async function handleSupabaseLogout() {
+      if (window._sessionWatcher) { clearInterval(window._sessionWatcher); window._sessionWatcher = null; }
+      localStorage.removeItem('TB_SESSION_ID');
       isPasswordRecoveryFlow = false;
       if (supabaseClient) await supabaseClient.auth.signOut();
       lockApp('login');
